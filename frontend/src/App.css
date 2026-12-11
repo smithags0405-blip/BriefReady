@@ -476,6 +476,34 @@ footer p {
   font-weight: bold;
 }
 
+
+/* Clarification question spacing */
+
+.question-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.question-content p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.question-priority {
+  display: inline-block;
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
 .deliverable-item {
   display: flex;
   gap: 12px;

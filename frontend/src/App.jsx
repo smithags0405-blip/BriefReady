@@ -6,32 +6,103 @@ function App() {
   const [request, setRequest] = useState("");
   const [showResults, setShowResults] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [analysis, setAnalysis] = useState(null);
+  const [brief, setBrief] = useState("");
+  const [error, setError] = useState("");
 
-  const [brief, setBrief] = useState(
-    "Project: E-commerce Shopping Website\n\nObjective: Build a modern shopping website that allows customers to browse products and make purchases online.\n\nConfirmed Requirements:\n- Shopping website\n- Payment options\n\nDetails to Confirm:\n- Required pages and features\n- Supported payment methods\n- Project deadline\n\nNote: These details must be confirmed with the client before development."
-  );
+  // Convert backend brief object into editable text
+  const formatBrief = (data) => {
+    const sections = [
+      `Project: ${data.project_name || "Not specified"}`,
+      "",
+      "Features:",
+      ...(data.features?.length
+        ? data.features.map((item) => `- ${item}`)
+        : ["- Not specified"]),
+      "",
+      "Deliverables:",
+      ...(data.deliverables?.length
+        ? data.deliverables.map((item) => `- ${item}`)
+        : ["- Not specified"]),
+      "",
+      "Constraints:",
+      ...(data.constraints?.length
+        ? data.constraints.map((item) => `- ${item}`)
+        : ["- None specified"]),
+      "",
+      "Dates:",
+      ...(data.dates?.length
+        ? data.dates.map((item) => `- ${item}`)
+        : ["- Not specified"]),
+      "",
+      "Responsibilities:",
+      ...(data.responsibilities?.length
+        ? data.responsibilities.map((item) => `- ${item}`)
+        : ["- Not specified"]),
+      "",
+      "Details to Confirm:",
+      ...(data.unresolved_fields?.length
+        ? data.unresolved_fields.map((item) => `- ${item}`)
+        : ["- No unresolved fields identified."]),
+    ];
 
-  // Analyse Request
-  const analyseRequest = () => {
+    return sections.join("\n");
+  };
+
+  // Analyse Request using FastAPI backend
+  const analyseRequest = async () => {
     if (!request.trim()) {
       alert("Please enter a client request first.");
       return;
     }
 
     setIsLoading(true);
+    setError("");
+    setShowResults(false);
 
-    // Temporary demo loading state
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/analyze",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            original_request: request,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Unable to analyse the request."
+        );
+      }
+
+      setAnalysis(data);
+      setBrief(formatBrief(data.brief || {}));
       setShowResults(true);
 
       setTimeout(() => {
         document.getElementById("results")?.scrollIntoView({
-          behavior: "smooth"
+          behavior: "smooth",
         });
       }, 100);
 
-    }, 800);
+    } catch (err) {
+      console.error("Analysis error:", err);
+
+      setError(
+        err.message ||
+        "Unable to connect to the backend. Please check whether the server is running."
+      );
+
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Copy Project Brief
@@ -47,42 +118,50 @@ function App() {
   // Edit Request
   const resetAnalysis = () => {
     setShowResults(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setAnalysis(null);
+    setError("");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
 
-  // Sample Analysis Data
-  const confirmed = [
-    "An e-commerce shopping website is required.",
-    "The website should support payment options."
-  ];
+  // Get requirements based on backend status
+  const requirements = analysis?.requirements || [];
 
-  const unclear = [
-    "The word 'modern' does not define a specific design style.",
-    "The word 'attractive' is subjective and needs clarification.",
-    "The meaning of 'complete it quickly' is not specific."
-  ];
+  const confirmed = requirements.filter(
+    (item) => item.status === "Confirmed"
+  );
 
-  const missing = [
-    "Target audience and type of products.",
-    "Required website pages and features.",
-    "Specific payment methods.",
-    "Expected project deadline and budget."
-  ];
+  const unclear = requirements.filter(
+    (item) => item.status === "Unclear"
+  );
 
-  const questions = [
-    "Who is the target audience for the shopping website?",
-    "Which pages are required, such as Home, Products, Cart and Checkout?",
-    "Which payment methods should be supported?",
-    "Do you have any preferred website designs or examples?",
-    "What is the exact project deadline?"
-  ];
+  const missing = requirements.filter(
+    (item) => item.status === "Missing"
+  );
 
-  const deliverables = [
-    "E-commerce website",
-    "Product browsing interface",
-    "Shopping cart and checkout",
-    "Payment integration (method to be confirmed)"
-  ];
+  const vagueTerms = analysis?.vague_terms || [];
+  const questions = analysis?.client_questions || [];
+  const deliverables = analysis?.brief?.deliverables || [];
+
+  // Display requirement descriptions
+  const renderRequirements = (items, emptyMessage) => {
+    if (!items.length) {
+      return (
+        <div className="result-item">
+          {emptyMessage}
+        </div>
+      );
+    }
+
+    return items.map((item, index) => (
+      <div className="result-item" key={index}>
+        <span>•</span> {item.description}
+      </div>
+    ));
+  };
 
   return (
     <div className="app">
@@ -139,14 +218,20 @@ function App() {
               onClick={analyseRequest}
               disabled={isLoading}
             >
-              {isLoading ? "Preparing Preview..." : "Analyse Request →"}
+              {isLoading ? "Analysing Request..." : "Analyse Request →"}
             </button>
           </div>
+
+          {error && (
+            <p role="alert" className="error-message">
+              {error}
+            </p>
+          )}
         </div>
       </section>
 
       {/* Analysis Results */}
-      {showResults && (
+      {showResults && analysis && (
         <section className="results-section" id="results">
 
           <div className="results-heading">
@@ -173,7 +258,7 @@ function App() {
           {/* Original Request */}
           <div className="original-request">
             <h3>Original Client Request</h3>
-            <p>"{request}"</p>
+            <p>"{analysis.original_request}"</p>
           </div>
 
           {/* Requirement Cards */}
@@ -187,11 +272,10 @@ function App() {
                 Information clearly stated by the client.
               </p>
 
-              {confirmed.map((item, index) => (
-                <div className="result-item" key={index}>
-                  <span>✓</span> {item}
-                </div>
-              ))}
+              {renderRequirements(
+                confirmed,
+                "No confirmed requirements identified."
+              )}
             </div>
 
             {/* Unclear Requirements */}
@@ -202,11 +286,10 @@ function App() {
                 Details that need clarification.
               </p>
 
-              {unclear.map((item, index) => (
-                <div className="result-item" key={index}>
-                  <span>!</span> {item}
-                </div>
-              ))}
+              {renderRequirements(
+                unclear,
+                "No unclear requirements identified."
+              )}
             </div>
 
             {/* Missing Information */}
@@ -217,11 +300,10 @@ function App() {
                 Information not provided by the client.
               </p>
 
-              {missing.map((item, index) => (
-                <div className="result-item" key={index}>
-                  <span>•</span> {item}
-                </div>
-              ))}
+              {renderRequirements(
+                missing,
+                "No missing requirements identified."
+              )}
             </div>
 
             {/* Vague Words */}
@@ -233,10 +315,25 @@ function App() {
               </p>
 
               <div className="vague-tags">
-                <span>Modern</span>
-                <span>Attractive</span>
-                <span>Quickly</span>
+                {vagueTerms.length > 0 ? (
+                  vagueTerms.map((item, index) => (
+                    <span
+                      key={index}
+                      title={item.explanation}
+                    >
+                      {item.term}
+                    </span>
+                  ))
+                ) : (
+                  <span>No vague words detected</span>
+                )}
               </div>
+
+              {vagueTerms.map((item, index) => (
+                <div className="result-item" key={index}>
+                  {item.explanation}
+                </div>
+              ))}
             </div>
 
           </div>
@@ -249,12 +346,21 @@ function App() {
               Resolve these questions before starting development.
             </p>
 
-            {questions.map((item, index) => (
+            {questions.length > 0 ? (
+              questions.map((item, index) => (
               <div className="question-item" key={index}>
-                <span>{index + 1}</span>
-                {item}
-              </div>
-            ))}
+  <span>{index + 1}</span>
+  <div className="question-content">
+    <p>{item.question}</p>
+    <small className="question-priority">
+      Priority: {item.priority}
+    </small>
+  </div>
+</div>
+              ))
+            ) : (
+              <p>No clarification questions generated.</p>
+            )}
           </div>
 
           {/* Suggested Deliverables */}
@@ -265,12 +371,16 @@ function App() {
               A preliminary checklist to discuss with the client.
             </p>
 
-            {deliverables.map((item, index) => (
-              <div className="deliverable-item" key={index}>
-                <span>✓</span>
-                {item}
-              </div>
-            ))}
+            {deliverables.length > 0 ? (
+              deliverables.map((item, index) => (
+                <div className="deliverable-item" key={index}>
+                  <span>✓</span>
+                  {item}
+                </div>
+              ))
+            ) : (
+              <p>No deliverables identified.</p>
+            )}
           </div>
 
           {/* Editable Project Brief */}
@@ -297,7 +407,8 @@ function App() {
           </div>
 
           <p className="sample-note">
-            Demo mode: These are illustrative sample results, not live AI analysis.
+            Analysis generated using the BriefReady backend.
+            Review all details with the client before development.
           </p>
 
         </section>
