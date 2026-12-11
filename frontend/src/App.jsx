@@ -5,26 +5,36 @@ import "./App.css";
 function App() {
   const [request, setRequest] = useState("");
   const [showResults, setShowResults] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [brief, setBrief] = useState(
     "Project: E-commerce Shopping Website\n\nObjective: Build a modern shopping website that allows customers to browse products and make purchases online.\n\nConfirmed Requirements:\n- Shopping website\n- Payment options\n\nDetails to Confirm:\n- Required pages and features\n- Supported payment methods\n- Project deadline\n\nNote: These details must be confirmed with the client before development."
   );
 
+  // Analyse Request
   const analyseRequest = () => {
     if (!request.trim()) {
       alert("Please enter a client request first.");
       return;
     }
 
-    setShowResults(true);
+    setIsLoading(true);
 
+    // Temporary demo loading state
     setTimeout(() => {
-      document.getElementById("results")?.scrollIntoView({
-        behavior: "smooth"
-      });
-    }, 100);
+      setIsLoading(false);
+      setShowResults(true);
+
+      setTimeout(() => {
+        document.getElementById("results")?.scrollIntoView({
+          behavior: "smooth"
+        });
+      }, 100);
+
+    }, 800);
   };
 
+  // Copy Project Brief
   const copyBrief = async () => {
     try {
       await navigator.clipboard.writeText(brief);
@@ -34,11 +44,13 @@ function App() {
     }
   };
 
+  // Edit Request
   const resetAnalysis = () => {
     setShowResults(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Sample Analysis Data
   const confirmed = [
     "An e-commerce shopping website is required.",
     "The website should support payment options."
@@ -84,7 +96,9 @@ function App() {
         <div className="nav-links">
           <a href="#how-it-works">How it works</a>
           <a href="#features">Features</a>
-          <a href="#analyser" className="nav-button">Get Started</a>
+          <a href="#analyser" className="nav-button">
+            Get Started
+          </a>
         </div>
       </nav>
 
@@ -121,8 +135,11 @@ function App() {
           <div className="input-footer">
             <span>{request.length} characters</span>
 
-            <button onClick={analyseRequest}>
-              Analyse Request →
+            <button
+              onClick={analyseRequest}
+              disabled={isLoading}
+            >
+              {isLoading ? "Preparing Preview..." : "Analyse Request →"}
             </button>
           </div>
         </div>
@@ -134,12 +151,21 @@ function App() {
 
           <div className="results-heading">
             <div>
-              <span className="results-badge">✦ Analysis Complete</span>
+              <span className="results-badge">
+                ✦ Analysis Complete
+              </span>
+
               <h2>Your Project Analysis</h2>
-              <p>Here's what we understood from your client's request.</p>
+
+              <p>
+                Here's what we understood from your client's request.
+              </p>
             </div>
 
-            <button className="secondary-button" onClick={resetAnalysis}>
+            <button
+              className="secondary-button"
+              onClick={resetAnalysis}
+            >
               ← Edit Request
             </button>
           </div>
@@ -153,11 +179,14 @@ function App() {
           {/* Requirement Cards */}
           <div className="analysis-grid">
 
+            {/* Confirmed Requirements */}
             <div className="analysis-card confirmed-card">
               <h3>✓ Confirmed Requirements</h3>
+
               <p className="card-description">
                 Information clearly stated by the client.
               </p>
+
               {confirmed.map((item, index) => (
                 <div className="result-item" key={index}>
                   <span>✓</span> {item}
@@ -165,11 +194,14 @@ function App() {
               ))}
             </div>
 
+            {/* Unclear Requirements */}
             <div className="analysis-card unclear-card">
               <h3>! Unclear Requirements</h3>
+
               <p className="card-description">
                 Details that need clarification.
               </p>
+
               {unclear.map((item, index) => (
                 <div className="result-item" key={index}>
                   <span>!</span> {item}
@@ -177,11 +209,14 @@ function App() {
               ))}
             </div>
 
+            {/* Missing Information */}
             <div className="analysis-card missing-card">
               <h3>＋ Missing Information</h3>
+
               <p className="card-description">
                 Information not provided by the client.
               </p>
+
               {missing.map((item, index) => (
                 <div className="result-item" key={index}>
                   <span>•</span> {item}
@@ -189,11 +224,14 @@ function App() {
               ))}
             </div>
 
+            {/* Vague Words */}
             <div className="analysis-card vague-card">
               <h3>◇ Vague Words Detected</h3>
+
               <p className="card-description">
                 Words that could have multiple meanings.
               </p>
+
               <div className="vague-tags">
                 <span>Modern</span>
                 <span>Attractive</span>
@@ -206,6 +244,7 @@ function App() {
           {/* Clarification Questions */}
           <div className="detail-card">
             <h3>Questions to Ask Your Client</h3>
+
             <p className="card-description">
               Resolve these questions before starting development.
             </p>
@@ -218,9 +257,10 @@ function App() {
             ))}
           </div>
 
-          {/* Deliverables */}
+          {/* Suggested Deliverables */}
           <div className="detail-card">
             <h3>Suggested Deliverables</h3>
+
             <p className="card-description">
               A preliminary checklist to discuss with the client.
             </p>
@@ -233,11 +273,12 @@ function App() {
             ))}
           </div>
 
-          {/* Editable Brief */}
+          {/* Editable Project Brief */}
           <div className="brief-card">
             <div className="brief-header">
               <div>
                 <h3>Generated Project Brief</h3>
+
                 <p className="card-description">
                   Review and edit your brief before sharing it.
                 </p>
@@ -262,17 +303,22 @@ function App() {
         </section>
       )}
 
-      {/* Features */}
+      {/* Features Section */}
       <section className="features" id="features">
         <div className="section-heading">
           <h2>Clarity at every step</h2>
-          <p>Everything you need to turn confusion into confidence.</p>
+          <p>
+            Everything you need to turn confusion into confidence.
+          </p>
         </div>
 
         <div className="feature-grid">
+
           <div className="feature-card">
             <div className="feature-icon blue">✓</div>
+
             <h3>Identify Requirements</h3>
+
             <p>
               Separate confirmed requirements from unclear
               and missing information.
@@ -281,7 +327,9 @@ function App() {
 
           <div className="feature-card">
             <div className="feature-icon purple">?</div>
+
             <h3>Ask Better Questions</h3>
+
             <p>
               Generate relevant clarification questions
               before development begins.
@@ -290,12 +338,15 @@ function App() {
 
           <div className="feature-card">
             <div className="feature-icon green">▤</div>
+
             <h3>Create Clear Briefs</h3>
+
             <p>
               Transform client requests into structured
               and actionable project briefs.
             </p>
           </div>
+
         </div>
       </section>
 
@@ -304,6 +355,7 @@ function App() {
         <div className="logo">
           Brief<span>Ready</span>.
         </div>
+
         <p>Less guessing. More building.</p>
       </footer>
 
