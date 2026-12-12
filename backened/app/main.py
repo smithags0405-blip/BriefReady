@@ -1,12 +1,10 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.models import ProjectRequest
-from app.analyzer import analyze_request
+from backened.app.models import ProjectRequest
+from AI.analyzer import analyze_request
 
 app = FastAPI(title="BriefReady API")
-
 
 # Allow frontend applications to communicate with the backend
 app.add_middleware(
