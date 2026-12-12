@@ -63,3 +63,22 @@ Update this table after running the application.
 ## 7. Conclusion
 
 These test cases will be used to verify the functionality, accuracy, and reliability of BriefReady. Test results will be updated as development progresses.
+
+### Database Integration Test – Save Client Request and Analysis
+
+**Test Objective:** Verify that a client request and its corresponding AI analysis can be saved successfully in the PostgreSQL database.
+
+**Test Input:**
+- Original request: `Test request from BriefReady Python`
+- Analysis data:
+  - Project name: `Database Integration Test`
+  - Feature: `Database storage`
+
+**Expected Result:**
+- A new record is created in the `client_requests` table.
+- The corresponding analysis is stored in the `analysis_results` table.
+- Both records are linked using `request_id`.
+
+**Actual Result:** Both records were successfully saved and retrieved from PostgreSQL.
+
+**Status:** PASS
