@@ -287,11 +287,45 @@ IMPORTANT:
 - The value of `original_request` must match the input provided by the user.
 
 REQUIREMENTS:
-- Identify requirements from the client's actual words.
-- Do not invent requirements.
-- Use Confirmed, Unclear, or Missing.
-- Evidence must come from the client request.
-- For Missing requirements, evidence should explain that the information was not provided.
+
+You MUST create exactly one requirements entry for EACH of these 10 categories:
+
+1. Project Objective
+2. Features / Functionality
+3. Deliverables
+4. Target Users
+5. Timeline / Deadline
+6. Budget / Payment
+7. Responsibilities
+8. Technical Requirements
+9. Constraints
+10. Acceptance Criteria
+
+The requirements array MUST always contain exactly 10 entries.
+
+For every category:
+- If the client explicitly provides the information, mark it "Confirmed".
+- If the client mentions the information but it is vague or incomplete, mark it "Unclear".
+- If the client does not provide the information, mark it "Missing".
+- Do not invent information to make a category Confirmed or Unclear.
+- For Missing categories, clearly state that the information was not provided.
+- Evidence must come from the client's original request whenever possible.
+- For Missing categories, evidence should explain that the information was not provided.
+
+The order of the 10 requirements MUST be:
+
+1. Project Objective
+2. Features / Functionality
+3. Deliverables
+4. Target Users
+5. Timeline / Deadline
+6. Budget / Payment
+7. Responsibilities
+8. Technical Requirements
+9. Constraints
+10. Acceptance Criteria
+
+The requirements categories MUST match the score_breakdown categories exactly.
 
 VAGUE TERMS:
 Identify unclear words or phrases such as:
