@@ -1,4 +1,4 @@
-from analyzer import analyze_request
+from AI.analyzer import analyze_request
 
 request = """
 I want a modern shopping website for my clothing business.

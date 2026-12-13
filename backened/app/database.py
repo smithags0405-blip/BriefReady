@@ -10,12 +10,31 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise ValueError("DATABASE_URL is not set in .env")
 
-DATABASE_URL = DATABASE_URL.replace(
-    "postgresql+psycopg://",
-    "postgresql+pg8000://"
-)
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+pg8000://",
+        1
+    )
+elif DATABASE_URL.startswith("postgresql+psycopg://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql+psycopg://",
+        "postgresql+pg8000://",
+        1
+    )
 
-engine = create_engine(DATABASE_URL)
+from sqlalchemy.engine import make_url
+
+url = make_url(DATABASE_URL)
+
+url = url.difference_update_query([
+    "sslmode",
+    "channel_binding"
+])
+engine = create_engine(
+    url,
+    connect_args={"ssl_context": True}
+)
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
