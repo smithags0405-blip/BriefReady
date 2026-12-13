@@ -15,6 +15,220 @@ if not api_key:
 client = genai.Client(api_key=api_key)
 
 
+RESPONSE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "original_request": {
+            "type": "STRING"
+        },
+        "requirements": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "category": {"type": "STRING"},
+                    "description": {"type": "STRING"},
+                    "status": {
+                        "type": "STRING",
+                        "enum": ["Confirmed", "Unclear", "Missing"]
+                    },
+                    "evidence": {"type": "STRING"}
+                },
+                "required": [
+                    "category",
+                    "description",
+                    "status",
+                    "evidence"
+                ]
+            }
+        },
+        "vague_terms": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "term": {"type": "STRING"},
+                    "explanation": {"type": "STRING"}
+                },
+                "required": ["term", "explanation"]
+            }
+        },
+        "completeness_score": {
+            "type": "NUMBER"
+        },
+        "score_breakdown": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "category": {"type": "STRING"},
+                    "score": {"type": "NUMBER"},
+                    "max_score": {"type": "NUMBER"},
+                    "reason": {"type": "STRING"}
+                },
+                "required": [
+                    "category",
+                    "score",
+                    "max_score",
+                    "reason"
+                ]
+            }
+        },
+        "brief": {
+            "type": "OBJECT",
+            "properties": {
+                "project_name": {"type": "STRING"},
+                "features": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "deliverables": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "constraints": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "dates": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "responsibilities": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "unresolved_fields": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                }
+            },
+            "required": [
+                "project_name",
+                "features",
+                "deliverables",
+                "constraints",
+                "dates",
+                "responsibilities",
+                "unresolved_fields"
+            ]
+        },
+        "checklist": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "task": {"type": "STRING"},
+                    "status": {"type": "STRING"}
+                },
+                "required": ["task", "status"]
+            }
+        },
+        "client_questions": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "question": {"type": "STRING"},
+                    "priority": {
+                        "type": "STRING",
+                        "enum": ["High", "Medium", "Low"]
+                    }
+                },
+                "required": ["question", "priority"]
+            }
+        },
+        "risks": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "title": {"type": "STRING"},
+                    "description": {"type": "STRING"},
+                    "severity": {
+                        "type": "STRING",
+                        "enum": ["High", "Medium", "Low"]
+                    },
+                    "related_requirements": {
+                        "type": "ARRAY",
+                        "items": {"type": "STRING"}
+                    },
+                    "suggested_action": {"type": "STRING"}
+                },
+                "required": [
+                    "title",
+                    "description",
+                    "severity",
+                    "related_requirements",
+                    "suggested_action"
+                ]
+            }
+        },
+        "scope": {
+            "type": "OBJECT",
+            "properties": {
+                "included": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "excluded": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "undecided": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                }
+            },
+            "required": [
+                "included",
+                "excluded",
+                "undecided"
+            ]
+        },
+        "readiness": {
+            "type": "OBJECT",
+            "properties": {
+                "status": {
+                    "type": "STRING",
+                    "enum": ["Ready", "Almost Ready", "Not Ready"]
+                },
+                "readiness_score": {
+                    "type": "NUMBER"
+                },
+                "blockers": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                },
+                "recommendations": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"}
+                }
+            },
+            "required": [
+                "status",
+                "readiness_score",
+                "blockers",
+                "recommendations"
+            ]
+        }
+    },
+    "required": [
+        "original_request",
+        "requirements",
+        "vague_terms",
+        "completeness_score",
+        "score_breakdown",
+        "brief",
+        "checklist",
+        "client_questions",
+        "risks",
+        "scope",
+        "readiness"
+    ]
+}
+
+
 def analyze_request(client_request):
     if not client_request or not client_request.strip():
         raise ValueError("Client request cannot be empty.")
@@ -25,6 +239,7 @@ def analyze_request(client_request):
         config={
             "system_instruction": SYSTEM_PROMPT,
             "response_mime_type": "application/json",
+            "response_schema": RESPONSE_SCHEMA,
         }
     )
 
