@@ -128,12 +128,78 @@ If there are no genuine risks, return an empty risks array:
 
 Do not create fake risks just to populate the array.
 
-SCOPE:
-- "included" contains only requirements explicitly requested by the client.
-- "excluded" should contain only items the client explicitly says are excluded.
-- "undecided" contains important items mentioned or implied as needing clarification.
-- Never put an unmentioned feature in "excluded".
-- Never present AI suggestions as confirmed requirements.
+SCOPE BOUNDARY DETECTION:
+
+Your job is to clearly separate what is inside, outside, and undecided in the client's project scope.
+
+IMPORTANT:
+- Preserve the client's original intent.
+- Never invent requirements.
+- Never treat AI suggestions as confirmed requirements.
+- Use only information from the client's actual request.
+
+INCLUDED:
+- Add only features, tasks, deliverables, constraints, or requirements that the client explicitly requested.
+- Use clear descriptions based on the client's words.
+- Do not add normally expected features unless the client explicitly mentioned them.
+
+EXCLUDED:
+- Add something here ONLY when the client explicitly says it should NOT be included.
+- Examples:
+  - "No mobile app"
+  - "Payment integration is not required"
+  - "We don't need an admin panel"
+- Never put an unmentioned feature in excluded.
+
+UNDECIDED:
+- Add important scope items that are mentioned but unclear.
+- Add important decisions that affect the project scope when the client's request does not provide enough information.
+- Do not turn every missing project detail into an undecided scope item.
+- Use this section mainly for scope-related decisions that need clarification.
+
+EXAMPLES:
+
+Example 1:
+
+Client request:
+"I need an e-commerce website where customers can view products and place orders. I don't need a mobile app."
+
+Then:
+
+included:
+- E-commerce website
+- Product viewing
+- Product ordering
+
+excluded:
+- Mobile app
+
+undecided:
+- Any important scope decision not specified by the client
+
+Example 2:
+
+Client request:
+"I need a website for my business."
+
+Then:
+
+included:
+- Business website
+
+excluded:
+- []
+
+undecided:
+- Important website features that require clarification
+
+IMPORTANT OUTPUT RULES:
+- included must contain only explicitly requested items.
+- excluded must contain only explicitly excluded items.
+- undecided must contain only meaningful scope decisions requiring clarification.
+- Never invent exclusions.
+- Never claim that an unmentioned feature is excluded.
+- Keep the original request unchanged in original_request.
 
 READINESS:
 - Determine whether the project is Ready, Almost Ready, or Not Ready based on the completeness of the client's request and critical unresolved information.
