@@ -1,6 +1,8 @@
 
 import logging
+from fastapi.responses import Response
 
+from backened.app.pdf_generator import generate_analysis_pdf
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -226,3 +228,108 @@ def get_specific_version(
         "version_number": version.version_number,
         "created_at": version.created_at
     }
+
+# ---------------- DOWNLOAD LATEST ANALYSIS PDF ----------------
+
+@app.get("/requests/{request_id}/pdf")
+def download_latest_analysis_pdf(
+    request_id: int,
+    db: Session = Depends(get_db)
+):
+    client_request = get_client_request(db, request_id)
+
+    if client_request is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Client request not found."
+        )
+
+    version = get_latest_analysis(db, request_id)
+
+    if version is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No saved analysis found for this request."
+        )
+
+    try:
+        pdf_bytes = generate_analysis_pdf(
+            analysis_data=version.analysis_data,
+            request_id=version.request_id,
+            version_number=version.version_number,
+            created_at=version.created_at
+        )
+
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": (
+                    f'attachment; filename="BriefReady_Request_'
+                    f'{request_id}_Latest.pdf"'
+                )
+            }
+        )
+
+    except Exception:
+        logging.exception("Latest analysis PDF generation failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Could not generate the analysis PDF."
+        )
+
+
+# ---------------- DOWNLOAD SPECIFIC VERSION PDF ----------------
+
+@app.get("/requests/{request_id}/versions/{version_number}/pdf")
+def download_specific_analysis_pdf(
+    request_id: int,
+    version_number: int,
+    db: Session = Depends(get_db)
+):
+    client_request = get_client_request(db, request_id)
+
+    if client_request is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Client request not found."
+        )
+
+    version = get_analysis_version(
+        db,
+        request_id,
+        version_number
+    )
+
+    if version is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Requested analysis version not found."
+        )
+
+    try:
+        pdf_bytes = generate_analysis_pdf(
+            analysis_data=version.analysis_data,
+            request_id=version.request_id,
+            version_number=version.version_number,
+            created_at=version.created_at
+        )
+
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": (
+                    f'attachment; filename="BriefReady_Request_'
+                    f'{request_id}_Version_{version_number}.pdf"'
+                )
+            }
+        )
+
+    except Exception:
+        logging.exception("Specific analysis PDF generation failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Could not generate the analysis PDF."
+        )
+
