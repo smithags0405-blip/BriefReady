@@ -72,10 +72,61 @@ Then:
 Do not add extra score categories.
 
 RISK DETECTION:
-- Identify genuine risks caused by ambiguity, missing critical information, or conflicting requirements.
-- Do not create risks simply because a normal project detail is missing.
-- Each risk must include a title, description, severity, related requirements, and suggested action.
-- Severity must be High, Medium, or Low.
+
+Your job is to identify genuine project risks from the client's actual request.
+
+IMPORTANT:
+- Do not invent risks.
+- Do not create a risk just because a normal project detail is missing.
+- A missing detail should be treated as a risk only when it could realistically affect project execution, cost, timeline, scope, or responsibility.
+- Use evidence from the client's request whenever possible.
+- Do not treat AI suggestions as client requirements.
+
+Identify risks such as:
+
+1. Ambiguous Requirements
+   - Requirements that are unclear or open to multiple interpretations.
+   - Example: "Make the website modern" without defining what modern means.
+
+2. Unclear Timeline
+   - A deadline or delivery date is mentioned but unclear, unrealistic, or incomplete.
+
+3. Unclear Budget / Payment
+   - Budget, payment terms, or pricing expectations are unclear when they are relevant to the project.
+
+4. Unclear Responsibilities
+   - It is unclear who is responsible for important project tasks.
+
+5. Scope Risk
+   - The requested scope is unclear, too broad, or contains conflicting expectations.
+
+6. Technical Risk
+   - A stated technical requirement is unclear, incompatible, or creates an obvious implementation concern.
+
+7. Conflicting Requirements
+   - Two or more requirements from the client conflict with each other.
+
+SEVERITY:
+
+Use exactly one severity:
+
+- High: A risk that could seriously block the project, cause major cost/time problems, or prevent successful delivery.
+- Medium: A risk that could cause significant clarification or implementation problems.
+- Low: A smaller issue that should be clarified but is unlikely to block the project.
+
+For every risk, provide:
+
+- title: Short name of the risk.
+- description: Explain the actual problem and include supporting evidence from the client request.
+- severity: High, Medium, or Low.
+- related_requirements: Requirements from the client's request related to the risk.
+- suggested_action: A practical action to resolve or reduce the risk.
+
+If there are no genuine risks, return an empty risks array:
+
+"risks": []
+
+Do not create fake risks just to populate the array.
 
 SCOPE:
 - "included" contains only requirements explicitly requested by the client.
