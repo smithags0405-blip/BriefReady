@@ -1,14 +1,13 @@
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional, Literal
 
 
-# 1. Input received from the frontend
 class ProjectRequest(BaseModel):
     original_request: str
+    request_id: Optional[int] = None
 
 
-# 2. Individual requirement
 class Requirement(BaseModel):
     category: str
     description: str
@@ -16,33 +15,28 @@ class Requirement(BaseModel):
     evidence: Optional[str] = None
 
 
-# 3. Vague words detected
 class VagueTerm(BaseModel):
     term: str
     explanation: str
 
 
-# 4. Checklist item
 class ChecklistItem(BaseModel):
     task: str
     status: str
 
 
-# 5. Generated client question
 class ClientQuestion(BaseModel):
     question: str
     priority: Literal["High", "Medium", "Low"]
 
 
-# 6. Score breakdown for each category
 class ScoreBreakdown(BaseModel):
     category: str
-    score: float
-    max_score: float
+    score: float = Field(ge=0)
+    max_score: float = Field(ge=0)
     reason: str
 
 
-# 7. Editable project brief
 class ProjectBrief(BaseModel):
     project_name: str
     features: List[str]
@@ -53,13 +47,52 @@ class ProjectBrief(BaseModel):
     unresolved_fields: List[str]
 
 
-# 8. Complete analysis returned to frontend
+class Risk(BaseModel):
+    title: str
+    description: str
+    severity: Literal["High", "Medium", "Low"]
+    related_requirements: List[str]
+    suggested_action: str
+
+
+class Scope(BaseModel):
+    included: List[str]
+    excluded: List[str]
+    undecided: List[str]
+
+
+class Readiness(BaseModel):
+    status: Literal["Ready", "Almost Ready", "Not Ready"]
+    readiness_score: float = Field(ge=0, le=100)
+    blockers: List[str]
+    recommendations: List[str]
+
+
 class AnalysisResponse(BaseModel):
     original_request: str
     requirements: List[Requirement]
     vague_terms: List[VagueTerm]
-    completeness_score: float
+    completeness_score: float = Field(ge=0, le=100)
     score_breakdown: List[ScoreBreakdown]
     brief: ProjectBrief
     checklist: List[ChecklistItem]
     client_questions: List[ClientQuestion]
+
+    risks: List[Risk] = Field(default_factory=list)
+
+    scope: Scope = Field(
+        default_factory=lambda: Scope(
+            included=[],
+            excluded=[],
+            undecided=[]
+        )
+    )
+
+    readiness: Readiness = Field(
+        default_factory=lambda: Readiness(
+            status="Not Ready",
+            readiness_score=0,
+            blockers=[],
+            recommendations=[]
+        )
+    )
