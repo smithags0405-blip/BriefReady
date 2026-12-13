@@ -775,3 +775,144 @@ footer p {
     padding: 25px 15px;
   }
 }
+
+
+/* Save status */
+.save-status {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.save-status.saved {
+  background: #ecfdf3;
+  color: #18794e;
+  border: 1px solid #bbf7d0;
+}
+
+.save-status.not-saved {
+  background: #fff8e8;
+  color: #946200;
+  border: 1px solid #f5dda0;
+}
+
+/* Version history */
+.version-card {
+  margin-bottom: 22px;
+}
+
+.version-header,
+.version-row,
+.version-actions,
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.request-id {
+  color: #4568dc;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.version-list {
+  margin-top: 18px;
+}
+
+.version-row {
+  padding: 14px 0;
+  border-top: 1px solid #e8edf5;
+}
+
+.version-row strong,
+.version-row small {
+  display: block;
+}
+
+.version-row small {
+  margin-top: 5px;
+  color: #718096;
+  font-size: 12px;
+}
+
+.version-button {
+  padding: 8px 14px;
+  border: 1px solid #4568dc;
+  border-radius: 7px;
+  background: white;
+  color: #4568dc;
+  cursor: pointer;
+}
+
+.version-button:disabled {
+  background: #eef2ff;
+  cursor: default;
+}
+
+/* PDF toolbar */
+.pdf-toolbar {
+  padding: 20px;
+  margin-bottom: 22px;
+  background: white;
+  border: 1px solid #e5eaf3;
+  border-radius: 12px;
+}
+
+.pdf-toolbar p {
+  margin-top: 5px;
+  color: #718096;
+  font-size: 13px;
+}
+
+.pdf-toolbar button,
+.new-project-button {
+  padding: 11px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #4568dc;
+  color: white;
+  cursor: pointer;
+}
+
+.pdf-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.version-info {
+  margin-bottom: 12px;
+  color: #4568dc;
+  font-size: 13px;
+}
+
+.new-project-button {
+  margin-top: 14px;
+  background: transparent;
+  color: #4568dc;
+  border: 1px solid #4568dc;
+}
+
+@media (max-width: 600px) {
+  .version-header,
+  .version-row,
+  .pdf-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .version-actions {
+    width: 100%;
+  }
+
+  .version-button {
+    flex: 1;
+  }
+
+  .pdf-toolbar button {
+    width: 100%;
+  }
+}
