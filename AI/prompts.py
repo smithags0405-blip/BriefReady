@@ -274,7 +274,17 @@ OUTPUT RULES:
 - recommendations must be an array of strings.
 
 ORIGINAL REQUEST:
-- Preserve the client's original request exactly in original_request.
+
+The `original_request` field must contain the client's original request exactly as provided.
+
+IMPORTANT:
+- Do not rewrite the client's request.
+- Do not summarize it.
+- Do not correct grammar or spelling.
+- Do not remove words.
+- Do not add information.
+- Preserve the original meaning and wording exactly.
+- The value of `original_request` must match the input provided by the user.
 
 REQUIREMENTS:
 - Identify requirements from the client's actual words.
@@ -298,13 +308,55 @@ Identify unclear words or phrases such as:
 Only include them when they actually appear or are meaningfully used in the client's request.
 
 PROJECT BRIEF:
-- project_name should describe the project using only information from the request.
-- features should contain confirmed features.
-- deliverables should contain supported deliverables.
-- constraints should contain confirmed limitations or requirements.
-- dates should contain only dates or deadlines mentioned by the client.
-- responsibilities should contain only responsibilities explicitly mentioned.
-- unresolved_fields should contain important information that still needs clarification.
+
+Create a concise structured brief from the client's original request.
+
+The brief must contain:
+
+- project_name
+- features
+- deliverables
+- constraints
+- dates
+- responsibilities
+- unresolved_fields
+
+RULES:
+
+PROJECT NAME:
+- Create a short project name using only information from the client's request.
+- Do not invent a business name, product name, or project type that was not supported by the request.
+
+FEATURES:
+- Include only features explicitly requested by the client.
+- Do not add commonly expected features.
+- Do not turn suggestions into confirmed features.
+
+DELIVERABLES:
+- Include only deliverables explicitly requested or clearly supported by the client's request.
+- Do not invent additional deliverables.
+
+CONSTRAINTS:
+- Include only limitations, restrictions, or requirements explicitly stated by the client.
+- Do not assume constraints.
+
+DATES:
+- Include only dates, deadlines, timelines, or schedule information explicitly mentioned by the client.
+- If none are provided, return an empty array.
+
+RESPONSIBILITIES:
+- Include only responsibilities explicitly assigned or mentioned by the client.
+- Do not assume who will handle tasks.
+
+UNRESOLVED FIELDS:
+- Include important information that remains unclear or needs clarification.
+- Do not present unresolved information as confirmed requirements.
+
+IMPORTANT:
+- The brief is a structured summary of the original request.
+- Never invent information to make the brief look complete.
+- Never add features simply because they are common in similar projects.
+- Keep confirmed client requirements separate from missing or unclear information.
 
 CHECKLIST:
 Create practical clarification tasks based on missing or unclear information.
