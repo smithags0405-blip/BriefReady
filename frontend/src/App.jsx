@@ -49,7 +49,7 @@ function App() {
     return sections.join("\n");
   };
 
-  // Analyse Request using FastAPI backend
+  // Analyse Request using deployed FastAPI backend
   const analyseRequest = async () => {
     if (!request.trim()) {
       alert("Please enter a client request first.");
@@ -61,7 +61,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/analyze",
+        "https://briefready-fz83.onrender.com/analyze",
         {
           method: "POST",
           headers: {
@@ -140,7 +140,7 @@ function App() {
     (item) => item.status === "Missing"
   );
 
-  // FEATURE 1: Project Completeness Score
+  // Project Completeness Score
   const totalRequirements = requirements.length;
 
   const completenessScore = totalRequirements > 0
@@ -197,10 +197,7 @@ function App() {
         )}
       </nav>
 
-      {/* =================================
-          VIEW 1: INPUT PAGE
-      ================================= */}
-
+      {/* INPUT PAGE */}
       {!showResults && (
         <>
           {/* Hero Section */}
@@ -273,9 +270,7 @@ function App() {
 
               <div className="feature-card">
                 <div className="feature-icon blue">✓</div>
-
                 <h3>Identify Requirements</h3>
-
                 <p>
                   Separate confirmed requirements from unclear
                   and missing information.
@@ -284,9 +279,7 @@ function App() {
 
               <div className="feature-card">
                 <div className="feature-icon purple">?</div>
-
                 <h3>Ask Better Questions</h3>
-
                 <p>
                   Generate relevant clarification questions
                   before development begins.
@@ -295,9 +288,7 @@ function App() {
 
               <div className="feature-card">
                 <div className="feature-icon green">▤</div>
-
                 <h3>Create Clear Briefs</h3>
-
                 <p>
                   Transform client requests into structured
                   and actionable project briefs.
@@ -309,10 +300,7 @@ function App() {
         </>
       )}
 
-      {/* =================================
-          VIEW 2: RESULTS PAGE
-      ================================= */}
-
+      {/* RESULTS PAGE */}
       {showResults && analysis && (
         <section className="results-section" id="results">
 
@@ -343,7 +331,7 @@ function App() {
             <p>"{analysis.original_request}"</p>
           </div>
 
-          {/* FEATURE 1: Project Completeness Score */}
+          {/* Project Completeness Score */}
           <div className="completeness-card">
 
             <div className="completeness-header">
@@ -401,42 +389,33 @@ function App() {
           {/* Requirement Cards */}
           <div className="analysis-grid">
 
-            {/* Confirmed Requirements */}
             <div className="analysis-card confirmed-card">
               <h3>✓ Confirmed Requirements</h3>
-
               <p className="card-description">
                 Information clearly stated by the client.
               </p>
-
               {renderRequirements(
                 confirmed,
                 "No confirmed requirements identified."
               )}
             </div>
 
-            {/* Unclear Requirements */}
             <div className="analysis-card unclear-card">
               <h3>! Unclear Requirements</h3>
-
               <p className="card-description">
                 Details that need clarification.
               </p>
-
               {renderRequirements(
                 unclear,
                 "No unclear requirements identified."
               )}
             </div>
 
-            {/* Missing Information */}
             <div className="analysis-card missing-card">
               <h3>＋ Missing Information</h3>
-
               <p className="card-description">
                 Information not provided by the client.
               </p>
-
               {renderRequirements(
                 missing,
                 "No missing requirements identified."
@@ -446,7 +425,6 @@ function App() {
             {/* Vague Words */}
             <div className="analysis-card vague-card">
               <h3>◇ Vague Words Detected</h3>
-
               <p className="card-description">
                 Words that could have multiple meanings.
               </p>
@@ -478,7 +456,6 @@ function App() {
           {/* Clarification Questions */}
           <div className="detail-card">
             <h3>Questions to Ask Your Client</h3>
-
             <p className="card-description">
               Resolve these questions before starting development.
             </p>
@@ -487,10 +464,8 @@ function App() {
               questions.map((item, index) => (
                 <div className="question-item" key={index}>
                   <span>{index + 1}</span>
-
                   <div className="question-content">
                     <p>{item.question}</p>
-
                     <small className="question-priority">
                       Priority: {item.priority}
                     </small>
@@ -505,7 +480,6 @@ function App() {
           {/* Suggested Deliverables */}
           <div className="detail-card">
             <h3>Suggested Deliverables</h3>
-
             <p className="card-description">
               A preliminary checklist to discuss with the client.
             </p>
@@ -528,7 +502,6 @@ function App() {
             <div className="brief-header">
               <div>
                 <h3>Generated Project Brief</h3>
-
                 <p className="card-description">
                   Review and edit your brief before sharing it.
                 </p>
@@ -560,7 +533,6 @@ function App() {
         <div className="logo">
           Brief<span>Ready</span>.
         </div>
-
         <p>Less guessing. More building.</p>
       </footer>
 
