@@ -775,3 +775,56 @@ footer p {
     padding: 25px 15px;
   }
 }
+
+.brief-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.copy-button,
+.pdf-button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.copy-button {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.copy-button:hover {
+  transform: translateY(-2px);
+}
+
+.pdf-button {
+  background: #111827;
+  color: white;
+}
+
+.pdf-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.pdf-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .brief-actions {
+    width: 100%;
+  }
+
+  .copy-button,
+  .pdf-button {
+    flex: 1;
+  }
+}

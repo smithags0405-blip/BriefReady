@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./App.css";
 
@@ -6,6 +5,7 @@ function App() {
   const [request, setRequest] = useState("");
   const [showResults, setShowResults] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [analysis, setAnalysis] = useState(null);
   const [brief, setBrief] = useState("");
   const [error, setError] = useState("");
@@ -85,7 +85,6 @@ function App() {
       setBrief(formatBrief(data.brief || {}));
       setShowResults(true);
 
-      // Start the results view at the top
       window.scrollTo({
         top: 0,
         behavior: "smooth",
@@ -111,6 +110,65 @@ function App() {
       alert("Project brief copied!");
     } catch {
       alert("Unable to copy. Please select and copy the text manually.");
+    }
+  };
+
+  // Download Project PDF
+  const downloadPDF = async () => {
+    if (!analysis) {
+      alert("No analysis available to download.");
+      return;
+    }
+
+    setIsDownloading(true);
+
+    try {
+      const response = await fetch(
+        "https://briefready-fz83.onrender.com/analyze/pdf",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(analysis),
+        }
+      );
+
+      if (!response.ok) {
+        let message = "Unable to download PDF.";
+
+        try {
+          const data = await response.json();
+          message = data.detail || message;
+        } catch {
+          // Keep default error message
+        }
+
+        throw new Error(message);
+      }
+
+      const blob = await response.blob();
+
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "BriefReady_Project_Brief.pdf";
+
+      document.body.appendChild(link);
+      link.click();
+
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+    } catch (err) {
+      console.error("PDF download error:", err);
+      alert(
+        err.message ||
+        "Unable to download the PDF. Please try again."
+      );
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -143,9 +201,10 @@ function App() {
   // Project Completeness Score
   const totalRequirements = requirements.length;
 
-  const completenessScore = totalRequirements > 0
-    ? Math.round((confirmed.length / totalRequirements) * 100)
-    : 0;
+  const completenessScore =
+    totalRequirements > 0
+      ? Math.round((confirmed.length / totalRequirements) * 100)
+      : 0;
 
   const vagueTerms = analysis?.vague_terms || [];
   const questions = analysis?.client_questions || [];
@@ -179,8 +238,6 @@ function App() {
 
         {!showResults ? (
           <div className="nav-links">
-            <a href="#how-it-works">How it works</a>
-            <a href="#features">Features</a>
             <a href="#analyser" className="nav-button">
               Get Started
             </a>
@@ -255,48 +312,6 @@ function App() {
 
             </div>
           </section>
-
-          {/* Features Section */}
-          <section className="features" id="features">
-
-            <div className="section-heading">
-              <h2>Clarity at every step</h2>
-              <p>
-                Everything you need to turn confusion into confidence.
-              </p>
-            </div>
-
-            <div className="feature-grid">
-
-              <div className="feature-card">
-                <div className="feature-icon blue">✓</div>
-                <h3>Identify Requirements</h3>
-                <p>
-                  Separate confirmed requirements from unclear
-                  and missing information.
-                </p>
-              </div>
-
-              <div className="feature-card">
-                <div className="feature-icon purple">?</div>
-                <h3>Ask Better Questions</h3>
-                <p>
-                  Generate relevant clarification questions
-                  before development begins.
-                </p>
-              </div>
-
-              <div className="feature-card">
-                <div className="feature-icon green">▤</div>
-                <h3>Create Clear Briefs</h3>
-                <p>
-                  Transform client requests into structured
-                  and actionable project briefs.
-                </p>
-              </div>
-
-            </div>
-          </section>
         </>
       )}
 
@@ -357,7 +372,8 @@ function App() {
             </div>
 
             <p className="completeness-count">
-              {confirmed.length} confirmed out of {totalRequirements} requirements
+              {confirmed.length} confirmed out of{" "}
+              {totalRequirements} requirements
             </p>
 
             <div className="completeness-list">
@@ -394,6 +410,7 @@ function App() {
               <p className="card-description">
                 Information clearly stated by the client.
               </p>
+
               {renderRequirements(
                 confirmed,
                 "No confirmed requirements identified."
@@ -405,6 +422,7 @@ function App() {
               <p className="card-description">
                 Details that need clarification.
               </p>
+
               {renderRequirements(
                 unclear,
                 "No unclear requirements identified."
@@ -416,6 +434,7 @@ function App() {
               <p className="card-description">
                 Information not provided by the client.
               </p>
+
               {renderRequirements(
                 missing,
                 "No missing requirements identified."
@@ -425,6 +444,7 @@ function App() {
             {/* Vague Words */}
             <div className="analysis-card vague-card">
               <h3>◇ Vague Words Detected</h3>
+
               <p className="card-description">
                 Words that could have multiple meanings.
               </p>
@@ -456,6 +476,7 @@ function App() {
           {/* Clarification Questions */}
           <div className="detail-card">
             <h3>Questions to Ask Your Client</h3>
+
             <p className="card-description">
               Resolve these questions before starting development.
             </p>
@@ -464,8 +485,10 @@ function App() {
               questions.map((item, index) => (
                 <div className="question-item" key={index}>
                   <span>{index + 1}</span>
+
                   <div className="question-content">
                     <p>{item.question}</p>
+
                     <small className="question-priority">
                       Priority: {item.priority}
                     </small>
@@ -480,13 +503,17 @@ function App() {
           {/* Suggested Deliverables */}
           <div className="detail-card">
             <h3>Suggested Deliverables</h3>
+
             <p className="card-description">
               A preliminary checklist to discuss with the client.
             </p>
 
             {deliverables.length > 0 ? (
               deliverables.map((item, index) => (
-                <div className="deliverable-item" key={index}>
+                <div
+                  className="deliverable-item"
+                  key={index}
+                >
                   <span>✓</span>
                   {item}
                 </div>
@@ -500,16 +527,36 @@ function App() {
           <div className="brief-card">
 
             <div className="brief-header">
+
               <div>
                 <h3>Generated Project Brief</h3>
+
                 <p className="card-description">
                   Review and edit your brief before sharing it.
                 </p>
               </div>
 
-              <button onClick={copyBrief}>
-                Copy Brief
-              </button>
+              <div className="brief-actions">
+
+                <button
+                  onClick={copyBrief}
+                  className="copy-button"
+                >
+                  Copy Brief
+                </button>
+
+                <button
+                  onClick={downloadPDF}
+                  className="pdf-button"
+                  disabled={isDownloading}
+                >
+                  {isDownloading
+                    ? "Preparing PDF..."
+                    : "📄 Download PDF"}
+                </button>
+
+              </div>
+
             </div>
 
             <textarea
@@ -533,6 +580,7 @@ function App() {
         <div className="logo">
           Brief<span>Ready</span>.
         </div>
+
         <p>Less guessing. More building.</p>
       </footer>
 
