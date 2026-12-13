@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backened.app.models import ProjectRequest
+from app.models import ProjectRequest
 from AI.analyzer import analyze_request
 
 app = FastAPI(title="BriefReady API")

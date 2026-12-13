@@ -20,7 +20,7 @@ def analyze_request(client_request):
         raise ValueError("Client request cannot be empty.")
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model="gemini-3.8-flash",
         contents=client_request,
         config={
             "system_instruction": SYSTEM_PROMPT,
