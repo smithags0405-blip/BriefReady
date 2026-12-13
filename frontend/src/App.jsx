@@ -8,57 +8,43 @@ function App() {
   const [request, setRequest] = useState("");
   const [showResults, setShowResults] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [analysis, setAnalysis] = useState(null);
   const [brief, setBrief] = useState("");
   const [error, setError] = useState("");
 
-  // Request and version tracking
   const [requestId, setRequestId] = useState(null);
   const [versionNumber, setVersionNumber] = useState(null);
   const [versions, setVersions] = useState([]);
   const [versionError, setVersionError] = useState("");
   const [isLoadingVersions, setIsLoadingVersions] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
 
   const formatBrief = (data) => {
     const sections = [
       `Project: ${data.project_name || "Not specified"}`,
       "",
       "Features:",
-      ...(data.features?.length
-        ? data.features.map((item) => `- ${item}`)
-        : ["- Not specified"]),
+      ...(data.features?.length ? data.features.map(item => `- ${item}`) : ["- Not specified"]),
       "",
       "Deliverables:",
-      ...(data.deliverables?.length
-        ? data.deliverables.map((item) => `- ${item}`)
-        : ["- Not specified"]),
+      ...(data.deliverables?.length ? data.deliverables.map(item => `- ${item}`) : ["- Not specified"]),
       "",
       "Constraints:",
-      ...(data.constraints?.length
-        ? data.constraints.map((item) => `- ${item}`)
-        : ["- None specified"]),
+      ...(data.constraints?.length ? data.constraints.map(item => `- ${item}`) : ["- None specified"]),
       "",
       "Dates:",
-      ...(data.dates?.length
-        ? data.dates.map((item) => `- ${item}`)
-        : ["- Not specified"]),
+      ...(data.dates?.length ? data.dates.map(item => `- ${item}`) : ["- Not specified"]),
       "",
       "Responsibilities:",
-      ...(data.responsibilities?.length
-        ? data.responsibilities.map((item) => `- ${item}`)
-        : ["- Not specified"]),
+      ...(data.responsibilities?.length ? data.responsibilities.map(item => `- ${item}`) : ["- Not specified"]),
       "",
       "Details to Confirm:",
-      ...(data.unresolved_fields?.length
-        ? data.unresolved_fields.map((item) => `- ${item}`)
-        : ["- No unresolved fields identified."]),
+      ...(data.unresolved_fields?.length ? data.unresolved_fields.map(item => `- ${item}`) : ["- No unresolved fields identified."]),
     ];
 
     return sections.join("\n");
   };
 
-  // Load version history
   const loadVersions = async (id) => {
     if (!id) return;
 
@@ -66,10 +52,7 @@ function App() {
     setVersionError("");
 
     try {
-      const response = await fetch(
-        `${API_URL}/requests/${id}/versions`
-      );
-
+      const response = await fetch(`${API_URL}/requests/${id}/versions`);
       const data = await response.json();
 
       if (!response.ok) {
@@ -85,7 +68,6 @@ function App() {
     }
   };
 
-  // Analyse request
   const analyseRequest = async () => {
     if (!request.trim()) {
       alert("Please enter a client request first.");
@@ -96,20 +78,15 @@ function App() {
     setError("");
 
     try {
-      const payload = {
-        original_request: request,
-      };
+      const payload = { original_request: request };
 
-      // Reuse the same request ID when creating another version
       if (requestId !== null) {
         payload.request_id = requestId;
       }
 
       const response = await fetch(`${API_URL}/analyze`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -125,7 +102,6 @@ function App() {
       if (data.saved && data.request_id) {
         setRequestId(data.request_id);
         setVersionNumber(data.version_number || null);
-
         await loadVersions(data.request_id);
       } else {
         setVersionError("");
@@ -134,21 +110,15 @@ function App() {
 
       setShowResults(true);
 
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       console.error("Analysis error:", err);
-      setError(
-        err.message || "Unable to connect to the backend."
-      );
+      setError(err.message || "Unable to connect to the backend.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  // View a previous version
   const viewVersion = async (version) => {
     if (!requestId) return;
 
@@ -166,25 +136,20 @@ function App() {
       setAnalysis(data);
       setBrief(formatBrief(data.brief || {}));
       setVersionNumber(data.version_number || version);
-
-      setRequest(
-        data.original_request || request
-      );
-
+      setRequest(data.original_request || request);
       setError("");
 
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       alert(err.message);
     }
   };
 
-  // Download PDF
   const downloadPDF = async (version = null) => {
-    if (!requestId) return;
+    if (!requestId) {
+      alert("PDF download requires a saved analysis.");
+      return;
+    }
 
     setIsDownloading(true);
 
@@ -212,7 +177,6 @@ function App() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-
       window.URL.revokeObjectURL(downloadUrl);
     } catch (err) {
       alert(err.message);
@@ -221,7 +185,6 @@ function App() {
     }
   };
 
-  // Copy project brief
   const copyBrief = async () => {
     try {
       await navigator.clipboard.writeText(brief);
@@ -231,18 +194,12 @@ function App() {
     }
   };
 
-  // Return to input page while retaining request ID
   const resetAnalysis = () => {
     setShowResults(false);
     setError("");
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Start a completely new project
   const startNewProject = () => {
     setRequest("");
     setRequestId(null);
@@ -256,19 +213,9 @@ function App() {
   };
 
   const requirements = analysis?.requirements || [];
-
-  const confirmed = requirements.filter(
-    (item) => item.status === "Confirmed"
-  );
-
-  const unclear = requirements.filter(
-    (item) => item.status === "Unclear"
-  );
-
-  const missing = requirements.filter(
-    (item) => item.status === "Missing"
-  );
-
+  const confirmed = requirements.filter(item => item.status === "Confirmed");
+  const unclear = requirements.filter(item => item.status === "Unclear");
+  const missing = requirements.filter(item => item.status === "Missing");
   const totalRequirements = requirements.length;
 
   const completenessScore =
@@ -295,7 +242,6 @@ function App() {
 
   return (
     <div className="app">
-      {/* Navigation */}
       <nav className="navbar">
         <div className="logo">
           Brief<span>Ready</span>.
@@ -303,11 +249,7 @@ function App() {
 
         {!showResults ? (
           <div className="nav-links">
-            <a href="#how-it-works">How it works</a>
-            <a href="#features">Features</a>
-            <a href="#analyser" className="nav-button">
-              Get Started
-            </a>
+            <a href="#analyser" className="nav-button">Get Started</a>
           </div>
         ) : (
           <div className="nav-links">
@@ -318,13 +260,10 @@ function App() {
         )}
       </nav>
 
-      {/* INPUT PAGE */}
       {!showResults && (
         <>
           <section className="hero" id="how-it-works">
-            <div className="hero-badge">
-              ✦ AI-Powered Project Clarity
-            </div>
+            <div className="hero-badge">✦ AI-Powered Project Clarity</div>
 
             <h1>
               From vague ideas to
@@ -340,9 +279,7 @@ function App() {
             <div className="request-card" id="analyser">
               <div className="input-heading">
                 <h2>Let's understand your project</h2>
-                <p>
-                  Paste your client's request below to get started.
-                </p>
+                <p>Paste your client's request below to get started.</p>
               </div>
 
               {requestId && (
@@ -360,7 +297,6 @@ function App() {
 
               <div className="input-footer">
                 <span>{request.length} characters</span>
-
                 <button onClick={analyseRequest} disabled={isLoading}>
                   {isLoading
                     ? "Analysing Request..."
@@ -371,16 +307,11 @@ function App() {
               </div>
 
               {error && (
-                <p role="alert" className="error-message">
-                  {error}
-                </p>
+                <p role="alert" className="error-message">{error}</p>
               )}
 
               {requestId && (
-                <button
-                  className="new-project-button"
-                  onClick={startNewProject}
-                >
+                <button className="new-project-button" onClick={startNewProject}>
                   Start a completely new project
                 </button>
               )}
@@ -390,57 +321,39 @@ function App() {
           <section className="features" id="features">
             <div className="section-heading">
               <h2>Clarity at every step</h2>
-              <p>
-                Everything you need to turn confusion into confidence.
-              </p>
+              <p>Everything you need to turn confusion into confidence.</p>
             </div>
 
             <div className="feature-grid">
               <div className="feature-card">
                 <div className="feature-icon blue">✓</div>
                 <h3>Identify Requirements</h3>
-                <p>
-                  Separate confirmed requirements from unclear
-                  and missing information.
-                </p>
+                <p>Separate confirmed requirements from unclear and missing information.</p>
               </div>
 
               <div className="feature-card">
                 <div className="feature-icon purple">?</div>
                 <h3>Ask Better Questions</h3>
-                <p>
-                  Generate relevant clarification questions
-                  before development begins.
-                </p>
+                <p>Generate relevant clarification questions before development begins.</p>
               </div>
 
               <div className="feature-card">
                 <div className="feature-icon green">▤</div>
                 <h3>Create Clear Briefs</h3>
-                <p>
-                  Transform client requests into structured
-                  and actionable project briefs.
-                </p>
+                <p>Transform client requests into structured and actionable project briefs.</p>
               </div>
             </div>
           </section>
         </>
       )}
 
-      {/* RESULTS PAGE */}
       {showResults && analysis && (
         <section className="results-section" id="results">
           <div className="results-heading">
             <div>
-              <span className="results-badge">
-                ✦ Analysis Complete
-              </span>
-
+              <span className="results-badge">✦ Analysis Complete</span>
               <h2>Your Project Analysis</h2>
-
-              <p>
-                Here's what we understood from your client's request.
-              </p>
+              <p>Here's what we understood from your client's request.</p>
             </div>
 
             <button className="secondary-button" onClick={resetAnalysis}>
@@ -448,28 +361,19 @@ function App() {
             </button>
           </div>
 
-          {/* Save Status */}
           <div className={`save-status ${analysis.saved ? "saved" : "not-saved"}`}>
             {analysis.saved
               ? `✓ Analysis saved successfully · Request #${requestId} · Version ${versionNumber}`
               : `⚠ ${analysis.save_message || "Analysis generated, but not saved to the database."}`}
           </div>
 
-          {/* Version History */}
           <div className="detail-card version-card">
             <div className="version-header">
               <div>
                 <h3>Analysis Version History</h3>
-                <p className="card-description">
-                  View earlier analyses of this project.
-                </p>
+                <p className="card-description">View earlier analyses of this project.</p>
               </div>
-
-              {requestId && (
-                <span className="request-id">
-                  Request #{requestId}
-                </span>
-              )}
+              {requestId && <span className="request-id">Request #{requestId}</span>}
             </div>
 
             {!requestId ? (
@@ -480,14 +384,12 @@ function App() {
               <p className="error-message">{versionError}</p>
             ) : versions.length > 0 ? (
               <div className="version-list">
-                {versions.map((item) => (
+                {versions.map(item => (
                   <div className="version-row" key={item.version_number}>
                     <div>
                       <strong>Version {item.version_number}</strong>
                       <small>
-                        {item.created_at
-                          ? new Date(item.created_at).toLocaleString()
-                          : ""}
+                        {item.created_at ? new Date(item.created_at).toLocaleString() : ""}
                       </small>
                     </div>
 
@@ -497,11 +399,8 @@ function App() {
                         disabled={versionNumber === item.version_number}
                         onClick={() => viewVersion(item.version_number)}
                       >
-                        {versionNumber === item.version_number
-                          ? "Viewing"
-                          : "View"}
+                        {versionNumber === item.version_number ? "Viewing" : "View"}
                       </button>
-
                       <button
                         className="version-button"
                         onClick={() => downloadPDF(item.version_number)}
@@ -518,47 +417,32 @@ function App() {
             )}
           </div>
 
-          {/* PDF Download */}
           <div className="pdf-toolbar">
             <div>
               <strong>Export your analysis</strong>
               <p>Download the latest saved analysis as a PDF.</p>
             </div>
-
-            <button
-              onClick={() => downloadPDF()}
-              disabled={!requestId || isDownloading}
-            >
+            <button onClick={() => downloadPDF()} disabled={!requestId || isDownloading}>
               {isDownloading ? "Preparing PDF..." : "↓ Download Latest PDF"}
             </button>
           </div>
 
-          {/* Original Request */}
           <div className="original-request">
             <h3>Original Client Request</h3>
             <p>"{analysis.original_request || request}"</p>
           </div>
 
-          {/* Completeness Score */}
           <div className="completeness-card">
             <div className="completeness-header">
               <div>
                 <h3>Project Completeness</h3>
-                <p>
-                  How clearly are the project requirements defined?
-                </p>
+                <p>How clearly are the project requirements defined?</p>
               </div>
-
-              <span className="completeness-percentage">
-                {completenessScore}%
-              </span>
+              <span className="completeness-percentage">{completenessScore}%</span>
             </div>
 
             <div className="progress-background">
-              <div
-                className="progress-fill"
-                style={{ width: `${completenessScore}%` }}
-              />
+              <div className="progress-fill" style={{ width: `${completenessScore}%` }} />
             </div>
 
             <p className="completeness-count">
@@ -570,12 +454,10 @@ function App() {
                 <span>Confirmed Requirements</span>
                 <span className="status provided">{confirmed.length}</span>
               </div>
-
               <div className="completeness-item">
                 <span>Unclear Requirements</span>
                 <span className="status unclear">{unclear.length}</span>
               </div>
-
               <div className="completeness-item">
                 <span>Missing Requirements</span>
                 <span className="status missing">{missing.length}</span>
@@ -583,111 +465,75 @@ function App() {
             </div>
           </div>
 
-          {/* Requirement Cards */}
           <div className="analysis-grid">
             <div className="analysis-card confirmed-card">
               <h3>✓ Confirmed Requirements</h3>
-              <p className="card-description">
-                Information clearly stated by the client.
-              </p>
+              <p className="card-description">Information clearly stated by the client.</p>
               {renderRequirements(confirmed, "No confirmed requirements identified.")}
             </div>
 
             <div className="analysis-card unclear-card">
               <h3>! Unclear Requirements</h3>
-              <p className="card-description">
-                Details that need clarification.
-              </p>
+              <p className="card-description">Details that need clarification.</p>
               {renderRequirements(unclear, "No unclear requirements identified.")}
             </div>
 
             <div className="analysis-card missing-card">
               <h3>＋ Missing Information</h3>
-              <p className="card-description">
-                Information not provided by the client.
-              </p>
+              <p className="card-description">Information not provided by the client.</p>
               {renderRequirements(missing, "No missing requirements identified.")}
             </div>
 
             <div className="analysis-card vague-card">
               <h3>◇ Vague Words Detected</h3>
-              <p className="card-description">
-                Words that could have multiple meanings.
-              </p>
+              <p className="card-description">Words that could have multiple meanings.</p>
 
               <div className="vague-tags">
-                {vagueTerms.length > 0 ? (
-                  vagueTerms.map((item, index) => (
-                    <span key={index} title={item.explanation}>
-                      {item.term}
-                    </span>
-                  ))
-                ) : (
-                  <span>No vague words detected</span>
-                )}
+                {vagueTerms.length > 0
+                  ? vagueTerms.map((item, index) => (
+                      <span key={index} title={item.explanation}>{item.term}</span>
+                    ))
+                  : <span>No vague words detected</span>}
               </div>
 
               {vagueTerms.map((item, index) => (
-                <div className="result-item" key={index}>
-                  {item.explanation}
-                </div>
+                <div className="result-item" key={index}>{item.explanation}</div>
               ))}
             </div>
           </div>
 
-          {/* Client Questions */}
           <div className="detail-card">
             <h3>Questions to Ask Your Client</h3>
-            <p className="card-description">
-              Resolve these questions before starting development.
-            </p>
+            <p className="card-description">Resolve these questions before starting development.</p>
 
-            {questions.length > 0 ? (
-              questions.map((item, index) => (
-                <div className="question-item" key={index}>
-                  <span>{index + 1}</span>
-                  <div className="question-content">
-                    <p>{item.question}</p>
-                    <small className="question-priority">
-                      Priority: {item.priority}
-                    </small>
-                  </div>
+            {questions.length > 0 ? questions.map((item, index) => (
+              <div className="question-item" key={index}>
+                <span>{index + 1}</span>
+                <div className="question-content">
+                  <p>{item.question}</p>
+                  <small className="question-priority">Priority: {item.priority}</small>
                 </div>
-              ))
-            ) : (
-              <p>No clarification questions generated.</p>
-            )}
+              </div>
+            )) : <p>No clarification questions generated.</p>}
           </div>
 
-          {/* Deliverables */}
           <div className="detail-card">
             <h3>Suggested Deliverables</h3>
-            <p className="card-description">
-              A preliminary checklist to discuss with the client.
-            </p>
+            <p className="card-description">A preliminary checklist to discuss with the client.</p>
 
-            {deliverables.length > 0 ? (
-              deliverables.map((item, index) => (
-                <div className="deliverable-item" key={index}>
-                  <span>✓</span>
-                  {item}
-                </div>
-              ))
-            ) : (
-              <p>No deliverables identified.</p>
-            )}
+            {deliverables.length > 0 ? deliverables.map((item, index) => (
+              <div className="deliverable-item" key={index}>
+                <span>✓</span>{item}
+              </div>
+            )) : <p>No deliverables identified.</p>}
           </div>
 
-          {/* Editable Brief */}
           <div className="brief-card">
             <div className="brief-header">
               <div>
                 <h3>Generated Project Brief</h3>
-                <p className="card-description">
-                  Review and edit your brief before sharing it.
-                </p>
+                <p className="card-description">Review and edit your brief before sharing it.</p>
               </div>
-
               <button onClick={copyBrief}>Copy Brief</button>
             </div>
 
@@ -705,11 +551,8 @@ function App() {
         </section>
       )}
 
-      {/* Footer */}
       <footer>
-        <div className="logo">
-          Brief<span>Ready</span>.
-        </div>
+        <div className="logo">Brief<span>Ready</span>.</div>
         <p>Less guessing. More building.</p>
       </footer>
     </div>
