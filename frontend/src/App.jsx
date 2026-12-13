@@ -58,7 +58,6 @@ function App() {
 
     setIsLoading(true);
     setError("");
-    setShowResults(false);
 
     try {
       const response = await fetch(
@@ -86,11 +85,11 @@ function App() {
       setBrief(formatBrief(data.brief || {}));
       setShowResults(true);
 
-      setTimeout(() => {
-        document.getElementById("results")?.scrollIntoView({
-          behavior: "smooth",
-        });
-      }, 100);
+      // Start the results view at the top
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
 
     } catch (err) {
       console.error("Analysis error:", err);
@@ -115,10 +114,9 @@ function App() {
     }
   };
 
-  // Edit Request
+  // Return to input view without deleting the previous analysis
   const resetAnalysis = () => {
     setShowResults(false);
-    setAnalysis(null);
     setError("");
 
     window.scrollTo({
@@ -141,6 +139,13 @@ function App() {
   const missing = requirements.filter(
     (item) => item.status === "Missing"
   );
+
+  // FEATURE 1: Project Completeness Score
+  const totalRequirements = requirements.length;
+
+  const completenessScore = totalRequirements > 0
+    ? Math.round((confirmed.length / totalRequirements) * 100)
+    : 0;
 
   const vagueTerms = analysis?.vague_terms || [];
   const questions = analysis?.client_questions || [];
@@ -172,65 +177,142 @@ function App() {
           Brief<span>Ready</span>.
         </div>
 
-        <div className="nav-links">
-          <a href="#how-it-works">How it works</a>
-          <a href="#features">Features</a>
-          <a href="#analyser" className="nav-button">
-            Get Started
-          </a>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="hero-badge">
-          ✦ AI-Powered Project Clarity
-        </div>
-
-        <h1>
-          From vague ideas to
-          <span> clear project briefs.</span>
-        </h1>
-
-        <p className="hero-description">
-          Stop guessing what your clients really want.
-          Turn incomplete project requests into clear,
-          structured and actionable briefs with AI.
-        </p>
-
-        {/* Request Input */}
-        <div className="request-card" id="analyser">
-          <div className="input-heading">
-            <h2>Let's understand your project</h2>
-            <p>Paste your client's request below to get started.</p>
+        {!showResults ? (
+          <div className="nav-links">
+            <a href="#how-it-works">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#analyser" className="nav-button">
+              Get Started
+            </a>
           </div>
-
-          <textarea
-            placeholder="Example: I want a modern shopping website with payment options. Make it attractive and complete it quickly..."
-            value={request}
-            onChange={(e) => setRequest(e.target.value)}
-          />
-
-          <div className="input-footer">
-            <span>{request.length} characters</span>
-
+        ) : (
+          <div className="nav-links">
             <button
-              onClick={analyseRequest}
-              disabled={isLoading}
+              className="secondary-button"
+              onClick={resetAnalysis}
             >
-              {isLoading ? "Analysing Request..." : "Analyse Request →"}
+              ← Back to Request
             </button>
           </div>
+        )}
+      </nav>
 
-          {error && (
-            <p role="alert" className="error-message">
-              {error}
+      {/* =================================
+          VIEW 1: INPUT PAGE
+      ================================= */}
+
+      {!showResults && (
+        <>
+          {/* Hero Section */}
+          <section className="hero" id="how-it-works">
+
+            <div className="hero-badge">
+              ✦ AI-Powered Project Clarity
+            </div>
+
+            <h1>
+              From vague ideas to
+              <span> clear project briefs.</span>
+            </h1>
+
+            <p className="hero-description">
+              Stop guessing what your clients really want.
+              Turn incomplete project requests into clear,
+              structured and actionable briefs with AI.
             </p>
-          )}
-        </div>
-      </section>
 
-      {/* Analysis Results */}
+            {/* Request Input */}
+            <div className="request-card" id="analyser">
+
+              <div className="input-heading">
+                <h2>Let's understand your project</h2>
+                <p>
+                  Paste your client's request below to get started.
+                </p>
+              </div>
+
+              <textarea
+                placeholder="Example: I want a modern shopping website with payment options. Make it attractive and complete it quickly..."
+                value={request}
+                onChange={(e) => setRequest(e.target.value)}
+              />
+
+              <div className="input-footer">
+                <span>{request.length} characters</span>
+
+                <button
+                  onClick={analyseRequest}
+                  disabled={isLoading}
+                >
+                  {isLoading
+                    ? "Analysing Request..."
+                    : "Analyse Request →"}
+                </button>
+              </div>
+
+              {error && (
+                <p role="alert" className="error-message">
+                  {error}
+                </p>
+              )}
+
+            </div>
+          </section>
+
+          {/* Features Section */}
+          <section className="features" id="features">
+
+            <div className="section-heading">
+              <h2>Clarity at every step</h2>
+              <p>
+                Everything you need to turn confusion into confidence.
+              </p>
+            </div>
+
+            <div className="feature-grid">
+
+              <div className="feature-card">
+                <div className="feature-icon blue">✓</div>
+
+                <h3>Identify Requirements</h3>
+
+                <p>
+                  Separate confirmed requirements from unclear
+                  and missing information.
+                </p>
+              </div>
+
+              <div className="feature-card">
+                <div className="feature-icon purple">?</div>
+
+                <h3>Ask Better Questions</h3>
+
+                <p>
+                  Generate relevant clarification questions
+                  before development begins.
+                </p>
+              </div>
+
+              <div className="feature-card">
+                <div className="feature-icon green">▤</div>
+
+                <h3>Create Clear Briefs</h3>
+
+                <p>
+                  Transform client requests into structured
+                  and actionable project briefs.
+                </p>
+              </div>
+
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* =================================
+          VIEW 2: RESULTS PAGE
+      ================================= */}
+
       {showResults && analysis && (
         <section className="results-section" id="results">
 
@@ -259,6 +341,61 @@ function App() {
           <div className="original-request">
             <h3>Original Client Request</h3>
             <p>"{analysis.original_request}"</p>
+          </div>
+
+          {/* FEATURE 1: Project Completeness Score */}
+          <div className="completeness-card">
+
+            <div className="completeness-header">
+              <div>
+                <h3>Project Completeness</h3>
+                <p>
+                  How clearly are the project requirements defined?
+                </p>
+              </div>
+
+              <span className="completeness-percentage">
+                {completenessScore}%
+              </span>
+            </div>
+
+            <div className="progress-background">
+              <div
+                className="progress-fill"
+                style={{
+                  width: `${completenessScore}%`
+                }}
+              ></div>
+            </div>
+
+            <p className="completeness-count">
+              {confirmed.length} confirmed out of {totalRequirements} requirements
+            </p>
+
+            <div className="completeness-list">
+
+              <div className="completeness-item">
+                <span>Confirmed Requirements</span>
+                <span className="status provided">
+                  {confirmed.length}
+                </span>
+              </div>
+
+              <div className="completeness-item">
+                <span>Unclear Requirements</span>
+                <span className="status unclear">
+                  {unclear.length}
+                </span>
+              </div>
+
+              <div className="completeness-item">
+                <span>Missing Requirements</span>
+                <span className="status missing">
+                  {missing.length}
+                </span>
+              </div>
+
+            </div>
           </div>
 
           {/* Requirement Cards */}
@@ -348,15 +485,17 @@ function App() {
 
             {questions.length > 0 ? (
               questions.map((item, index) => (
-              <div className="question-item" key={index}>
-  <span>{index + 1}</span>
-  <div className="question-content">
-    <p>{item.question}</p>
-    <small className="question-priority">
-      Priority: {item.priority}
-    </small>
-  </div>
-</div>
+                <div className="question-item" key={index}>
+                  <span>{index + 1}</span>
+
+                  <div className="question-content">
+                    <p>{item.question}</p>
+
+                    <small className="question-priority">
+                      Priority: {item.priority}
+                    </small>
+                  </div>
+                </div>
               ))
             ) : (
               <p>No clarification questions generated.</p>
@@ -385,6 +524,7 @@ function App() {
 
           {/* Editable Project Brief */}
           <div className="brief-card">
+
             <div className="brief-header">
               <div>
                 <h3>Generated Project Brief</h3>
@@ -404,6 +544,7 @@ function App() {
               value={brief}
               onChange={(e) => setBrief(e.target.value)}
             />
+
           </div>
 
           <p className="sample-note">
@@ -413,53 +554,6 @@ function App() {
 
         </section>
       )}
-
-      {/* Features Section */}
-      <section className="features" id="features">
-        <div className="section-heading">
-          <h2>Clarity at every step</h2>
-          <p>
-            Everything you need to turn confusion into confidence.
-          </p>
-        </div>
-
-        <div className="feature-grid">
-
-          <div className="feature-card">
-            <div className="feature-icon blue">✓</div>
-
-            <h3>Identify Requirements</h3>
-
-            <p>
-              Separate confirmed requirements from unclear
-              and missing information.
-            </p>
-          </div>
-
-          <div className="feature-card">
-            <div className="feature-icon purple">?</div>
-
-            <h3>Ask Better Questions</h3>
-
-            <p>
-              Generate relevant clarification questions
-              before development begins.
-            </p>
-          </div>
-
-          <div className="feature-card">
-            <div className="feature-icon green">▤</div>
-
-            <h3>Create Clear Briefs</h3>
-
-            <p>
-              Transform client requests into structured
-              and actionable project briefs.
-            </p>
-          </div>
-
-        </div>
-      </section>
 
       {/* Footer */}
       <footer>
