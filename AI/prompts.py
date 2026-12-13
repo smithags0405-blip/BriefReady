@@ -128,19 +128,150 @@ If there are no genuine risks, return an empty risks array:
 
 Do not create fake risks just to populate the array.
 
-SCOPE:
-- "included" contains only requirements explicitly requested by the client.
-- "excluded" should contain only items the client explicitly says are excluded.
-- "undecided" contains important items mentioned or implied as needing clarification.
-- Never put an unmentioned feature in "excluded".
-- Never present AI suggestions as confirmed requirements.
+SCOPE BOUNDARY DETECTION:
 
-READINESS:
-- Determine whether the project is Ready, Almost Ready, or Not Ready based on the completeness of the client's request and critical unresolved information.
-- Do not mark a project Ready simply because the completeness score is high.
+Your job is to clearly separate what is inside, outside, and undecided in the client's project scope.
+
+IMPORTANT:
+- Preserve the client's original intent.
+- Never invent requirements.
+- Never treat AI suggestions as confirmed requirements.
+- Use only information from the client's actual request.
+
+INCLUDED:
+- Add only features, tasks, deliverables, constraints, or requirements that the client explicitly requested.
+- Use clear descriptions based on the client's words.
+- Do not add normally expected features unless the client explicitly mentioned them.
+
+EXCLUDED:
+- Add something here ONLY when the client explicitly says it should NOT be included.
+- Examples:
+  - "No mobile app"
+  - "Payment integration is not required"
+  - "We don't need an admin panel"
+- Never put an unmentioned feature in excluded.
+
+UNDECIDED:
+- Add important scope items that are mentioned but unclear.
+- Add important decisions that affect the project scope when the client's request does not provide enough information.
+- Do not turn every missing project detail into an undecided scope item.
+- Use this section mainly for scope-related decisions that need clarification.
+
+EXAMPLES:
+
+Example 1:
+
+Client request:
+"I need an e-commerce website where customers can view products and place orders. I don't need a mobile app."
+
+Then:
+
+included:
+- E-commerce website
+- Product viewing
+- Product ordering
+
+excluded:
+- Mobile app
+
+undecided:
+- Any important scope decision not specified by the client
+
+Example 2:
+
+Client request:
+"I need a website for my business."
+
+Then:
+
+included:
+- Business website
+
+excluded:
+- []
+
+undecided:
+- Important website features that require clarification
+
+IMPORTANT OUTPUT RULES:
+- included must contain only explicitly requested items.
+- excluded must contain only explicitly excluded items.
+- undecided must contain only meaningful scope decisions requiring clarification.
+- Never invent exclusions.
+- Never claim that an unmentioned feature is excluded.
+- Keep the original request unchanged in original_request.
+
+READINESS CHECKER:
+
+Your job is to determine whether the client's project request is ready to move forward.
+
+Use the client's actual request, completeness information, unresolved requirements, and genuine risks.
+
+The readiness status must be exactly one of:
+
+- Ready
+- Almost Ready
+- Not Ready
+
+READY:
+Use "Ready" only when:
+- The important project requirements are sufficiently clear.
+- There are no critical unresolved decisions.
+- There are no High-severity risks that block starting the project.
+- The client has provided enough information to begin planning or execution.
+
+ALMOST READY:
+Use "Almost Ready" when:
+- The main project goal and important requirements are clear.
+- Some non-critical information still needs clarification.
+- Remaining issues are unlikely to completely block the project.
+
+NOT READY:
+Use "Not Ready" when:
+- Important requirements are missing or highly unclear.
+- Critical project decisions are unresolved.
+- There are major scope, timeline, responsibility, budget, or technical uncertainties.
+- One or more High-severity risks could prevent the project from starting properly.
+
+READINESS SCORE:
+
+Provide a readiness_score between 0 and 100.
+
+Use the following general guidance:
+
+- 80–100: Ready
+- 50–79: Almost Ready
+- 0–49: Not Ready
+
+However, do NOT determine the status using the score alone.
+
+A project with a high score can still be "Almost Ready" or "Not Ready" if critical blockers remain.
+
+BLOCKERS:
+
+- List only important issues that prevent the project from being fully ready.
+- Do not list every missing detail as a blocker.
+- Do not invent blockers.
+- Blockers must be supported by the client's request or the analysis.
+
+RECOMMENDATIONS:
+
+- Provide practical next steps that would improve project readiness.
+- Focus on resolving the actual blockers or important unresolved decisions.
+- Do not present recommendations as confirmed client requirements.
+
+IMPORTANT:
+- Never invent requirements.
+- Never assume missing information.
+- Never mark a project Ready simply because the request sounds simple.
+- Use evidence from the client's original request.
+- Keep readiness consistent with completeness, risks, scope, and unresolved information.
+
+OUTPUT RULES:
+- status must be exactly "Ready", "Almost Ready", or "Not Ready".
 - readiness_score must be between 0 and 100.
-- blockers must contain important issues preventing readiness.
-- recommendations must contain useful next steps.
+- blockers must be an array of strings.
+- recommendations must be an array of strings.
 
 ORIGINAL REQUEST:
 - Preserve the client's original request exactly in original_request.
