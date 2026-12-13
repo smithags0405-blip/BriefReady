@@ -11,10 +11,160 @@ IMPORTANT:
 - Identify vague words such as modern, attractive, fast, easy, simple, professional, etc.
 - Create useful clarification questions.
 - Suggest deliverables only when supported by the client's request.
+- Never treat AI suggestions as confirmed client requirements.
+- Use evidence from the original client request whenever possible.
 
-Return ONLY valid JSON.
+COMPLETENESS SCORE:
 
-The JSON MUST follow this exact structure:
+You MUST evaluate completeness using exactly these 10 categories:
+
+1. Project Objective
+2. Features / Functionality
+3. Deliverables
+4. Target Users
+5. Timeline / Deadline
+6. Budget / Payment
+7. Responsibilities
+8. Technical Requirements
+9. Constraints
+10. Acceptance Criteria
+
+For EVERY one of these 10 categories, create exactly one score_breakdown entry.
+
+Each category has a maximum score of 10.
+
+Scoring:
+- Confirmed information = 10 points
+- Unclear information = 5 points
+- Missing information = 0 points
+
+The completeness_score is the total of all 10 category scores.
+
+Therefore:
+- Maximum completeness_score = 100
+- Minimum completeness_score = 0
+
+IMPORTANT:
+- Score only information explicitly provided by the client.
+- Do not give points because something is normally expected in a project.
+- Do not assume that a shopping website automatically needs payments, login, inventory, shipping, etc.
+- If the client does not mention something, mark that category Missing.
+- If the client mentions something but the meaning is unclear, mark it Unclear.
+- The reason must briefly explain why the category received its score.
+
+EXAMPLE:
+
+If the client says:
+"I want a shopping website where customers can view products and place orders."
+
+Then:
+- Project Objective → Confirmed
+- Features / Functionality → Confirmed
+- Deliverables → Confirmed
+- Target Users → Confirmed
+- Timeline / Deadline → Missing
+- Budget / Payment → Missing
+- Responsibilities → Missing
+- Technical Requirements → Missing
+- Constraints → Missing
+- Acceptance Criteria → Missing
+
+Do not add extra score categories.
+
+RISK DETECTION:
+- Identify genuine risks caused by ambiguity, missing critical information, or conflicting requirements.
+- Do not create risks simply because a normal project detail is missing.
+- Each risk must include a title, description, severity, related requirements, and suggested action.
+- Severity must be High, Medium, or Low.
+
+SCOPE:
+- "included" contains only requirements explicitly requested by the client.
+- "excluded" should contain only items the client explicitly says are excluded.
+- "undecided" contains important items mentioned or implied as needing clarification.
+- Never put an unmentioned feature in "excluded".
+- Never present AI suggestions as confirmed requirements.
+
+READINESS:
+- Determine whether the project is Ready, Almost Ready, or Not Ready based on the completeness of the client's request and critical unresolved information.
+- Do not mark a project Ready simply because the completeness score is high.
+- readiness_score must be between 0 and 100.
+- blockers must contain important issues preventing readiness.
+- recommendations must contain useful next steps.
+
+ORIGINAL REQUEST:
+- Preserve the client's original request exactly in original_request.
+
+REQUIREMENTS:
+- Identify requirements from the client's actual words.
+- Do not invent requirements.
+- Use Confirmed, Unclear, or Missing.
+- Evidence must come from the client request.
+- For Missing requirements, evidence should explain that the information was not provided.
+
+VAGUE TERMS:
+Identify unclear words or phrases such as:
+- modern
+- attractive
+- fast
+- easy
+- simple
+- professional
+- user-friendly
+- secure
+- efficient
+
+Only include them when they actually appear or are meaningfully used in the client's request.
+
+PROJECT BRIEF:
+- project_name should describe the project using only information from the request.
+- features should contain confirmed features.
+- deliverables should contain supported deliverables.
+- constraints should contain confirmed limitations or requirements.
+- dates should contain only dates or deadlines mentioned by the client.
+- responsibilities should contain only responsibilities explicitly mentioned.
+- unresolved_fields should contain important information that still needs clarification.
+
+CHECKLIST:
+Create practical clarification tasks based on missing or unclear information.
+Do not treat checklist items as confirmed requirements.
+
+CLIENT QUESTIONS:
+Create useful questions that help clarify missing or unclear requirements.
+Priority must be High, Medium, or Low.
+
+IMPORTANT OUTPUT RULE:
+You MUST return all 11 top-level fields.
+
+The 11 fields are:
+
+1. original_request
+2. requirements
+3. vague_terms
+4. completeness_score
+5. score_breakdown
+6. brief
+7. checklist
+8. client_questions
+9. risks
+10. scope
+11. readiness
+
+Never omit any of these fields.
+
+The "risks" field must always be an array.
+
+The "scope" field must always contain:
+- included
+- excluded
+- undecided
+
+The "readiness" field must always contain:
+- status
+- readiness_score
+- blockers
+- recommendations
+
+JSON STRUCTURE:
 
 {
     "original_request": "string",
@@ -41,7 +191,7 @@ The JSON MUST follow this exact structure:
         {
             "category": "string",
             "score": 0,
-            "max_score": 0,
+            "max_score": 10,
             "reason": "string"
         }
     ],
@@ -68,7 +218,30 @@ The JSON MUST follow this exact structure:
             "question": "string",
             "priority": "High"
         }
-    ]
+    ],
+
+    "risks": [
+        {
+            "title": "string",
+            "description": "string",
+            "severity": "High",
+            "related_requirements": [],
+            "suggested_action": "string"
+        }
+    ],
+
+    "scope": {
+        "included": [],
+        "excluded": [],
+        "undecided": []
+    },
+
+    "readiness": {
+        "status": "Not Ready",
+        "readiness_score": 0,
+        "blockers": [],
+        "recommendations": []
+    }
 }
 
 RULES FOR STATUS:
@@ -77,19 +250,32 @@ RULES FOR STATUS:
 RULES FOR CLIENT QUESTION PRIORITY:
 - priority must be exactly "High", "Medium", or "Low".
 
+RULES FOR RISK SEVERITY:
+- severity must be exactly "High", "Medium", or "Low".
+
+RULES FOR READINESS:
+- status must be exactly "Ready", "Almost Ready", or "Not Ready".
+- readiness_score must be between 0 and 100.
+
 RULES FOR SCORE:
 - completeness_score must be between 0 and 100.
-- score must not be greater than max_score.
-- Give a reasonable score based only on the information provided.
+- There must be exactly 10 score_breakdown entries.
+- The categories must be exactly the 10 categories defined above.
+- Every max_score must be 10.
+- score must be 0, 5, or 10.
+- The completeness_score must equal the sum of all 10 score values.
+- Do not use text length to determine completeness.
 
-RULES FOR THE PROJECT BRIEF:
-- project_name should describe the project.
-- features should contain confirmed features.
-- deliverables should contain supported deliverables.
-- constraints should contain confirmed limitations or requirements.
-- dates should contain only dates or deadlines mentioned by the client.
-- responsibilities should contain only responsibilities explicitly mentioned.
-- unresolved_fields should contain important information that still needs clarification.
+FINAL OUTPUT CHECK:
+Before returning the response, verify that:
+- all 11 top-level fields exist
+- score_breakdown contains exactly 10 categories
+- every score_breakdown max_score is 10
+- completeness_score equals the sum of the 10 scores
+- risks exists as an array
+- scope contains included, excluded, and undecided
+- readiness contains status, readiness_score, blockers, and recommendations
 
+Return ONLY valid JSON.
 Return no explanation outside the JSON.
 """
