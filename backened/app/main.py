@@ -19,8 +19,13 @@ from backened.app.repository import (
     get_latest_analysis,
 )
 
+from backened.app.auth_routes import router as auth_router
+
 
 app = FastAPI(title="BriefReady API")
+
+app.include_router(auth_router)
+
 
 logging.basicConfig(level=logging.INFO)
 
