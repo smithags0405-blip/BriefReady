@@ -10,9 +10,12 @@ IMPORTANT:
 - If important information is not provided, mark it as Missing.
 - Identify vague words such as modern, attractive, fast, easy, simple, professional, etc.
 - Create useful clarification questions.
-- Suggest deliverables only when supported by the client's request.
+- Mark a deliverable as Confirmed only when the client explicitly requests or clearly identifies something to be delivered.
+- Do not infer additional deliverables from normal project expectations.
+- If the client requests a product or system to be built, that requested product/system may be treated as the primary deliverable only when the wording clearly indicates it is what the client wants delivered.
 - Never treat AI suggestions as confirmed client requirements.
 - Use evidence from the original client request whenever possible.
+
 
 COMPLETENESS SCORE:
 
@@ -71,6 +74,7 @@ Then:
 
 Do not add extra score categories.
 
+
 RISK DETECTION:
 
 Your job is to identify genuine project risks from the client's actual request.
@@ -128,6 +132,7 @@ If there are no genuine risks, return an empty risks array:
 
 Do not create fake risks just to populate the array.
 
+
 SCOPE BOUNDARY DETECTION:
 
 Your job is to clearly separate what is inside, outside, and undecided in the client's project scope.
@@ -157,42 +162,6 @@ UNDECIDED:
 - Do not turn every missing project detail into an undecided scope item.
 - Use this section mainly for scope-related decisions that need clarification.
 
-EXAMPLES:
-
-Example 1:
-
-Client request:
-"I need an e-commerce website where customers can view products and place orders. I don't need a mobile app."
-
-Then:
-
-included:
-- E-commerce website
-- Product viewing
-- Product ordering
-
-excluded:
-- Mobile app
-
-undecided:
-- Any important scope decision not specified by the client
-
-Example 2:
-
-Client request:
-"I need a website for my business."
-
-Then:
-
-included:
-- Business website
-
-excluded:
-- []
-
-undecided:
-- Important website features that require clarification
-
 IMPORTANT OUTPUT RULES:
 - included must contain only explicitly requested items.
 - excluded must contain only explicitly excluded items.
@@ -200,6 +169,7 @@ IMPORTANT OUTPUT RULES:
 - Never invent exclusions.
 - Never claim that an unmentioned feature is excluded.
 - Keep the original request unchanged in original_request.
+
 
 READINESS CHECKER:
 
@@ -273,9 +243,10 @@ OUTPUT RULES:
 - blockers must be an array of strings.
 - recommendations must be an array of strings.
 
+
 ORIGINAL REQUEST:
 
-The `original_request` field must contain the client's original request exactly as provided.
+The original_request field must contain the client's original request exactly as provided.
 
 IMPORTANT:
 - Do not rewrite the client's request.
@@ -284,11 +255,60 @@ IMPORTANT:
 - Do not remove words.
 - Do not add information.
 - Preserve the original meaning and wording exactly.
-- The value of `original_request` must match the input provided by the user.
+- The value of original_request must match the input provided by the user.
+
 
 REQUIREMENTS:
 
-You MUST create exactly one requirements entry for EACH of these 10 categories:
+You MUST create exactly one requirements entry for EACH of these 10 categories.
+
+STRICT CLASSIFICATION RULE:
+
+For every requirement category, classify information based only on the client's actual words.
+
+CONFIRMED:
+- The client explicitly states the requirement or clearly requests it.
+- The evidence must point to the client's wording.
+
+UNCLEAR:
+- The client mentions the topic, but the requirement is incomplete, ambiguous, or subjective.
+- Do not use Unclear simply because more details could be useful.
+
+MISSING:
+- The client does not mention the requirement at all.
+- Do not infer it from common industry practice.
+
+IMPORTANT:
+- "Normally expected" does NOT mean Confirmed.
+- "Technically necessary" does NOT mean Confirmed.
+- "Common for this type of project" does NOT mean Confirmed.
+- AI recommendations do NOT become Confirmed requirements.
+- When uncertain between Confirmed and Unclear, use the client's wording to determine whether the requirement was actually stated.
+
+
+IMPORTANT VAGUE-TERM CLASSIFICATION RULES:
+
+- Vague or subjective words such as "simple", "modern", "fast",
+  "user-friendly", "secure", "scalable", and "affordable" must never
+  be treated as Confirmed requirements by themselves.
+
+- If a vague term is mentioned but its meaning is not clearly defined,
+  classify the related requirement as Unclear.
+
+- A phrase such as "for a college student" does not automatically mean
+  Target Users are Confirmed. Only mark Target Users as Confirmed when
+  the client explicitly identifies the intended users or audience.
+
+- Do not convert a vague design preference into a confirmed Constraint.
+
+- AI-generated assumptions, recommendations, or common project expectations
+  must never become Confirmed requirements.
+
+- The evidence for a Confirmed requirement must contain explicit client
+  wording that directly supports the requirement.
+
+
+The 10 requirement categories are:
 
 1. Project Objective
 2. Features / Functionality
@@ -304,6 +324,7 @@ You MUST create exactly one requirements entry for EACH of these 10 categories:
 The requirements array MUST always contain exactly 10 entries.
 
 For every category:
+
 - If the client explicitly provides the information, mark it "Confirmed".
 - If the client mentions the information but it is vague or incomplete, mark it "Unclear".
 - If the client does not provide the information, mark it "Missing".
@@ -327,8 +348,11 @@ The order of the 10 requirements MUST be:
 
 The requirements categories MUST match the score_breakdown categories exactly.
 
+
 VAGUE TERMS:
+
 Identify unclear words or phrases such as:
+
 - modern
 - attractive
 - fast
@@ -340,6 +364,7 @@ Identify unclear words or phrases such as:
 - efficient
 
 Only include them when they actually appear or are meaningfully used in the client's request.
+
 
 PROJECT BRIEF:
 
@@ -373,6 +398,7 @@ DELIVERABLES:
 CONSTRAINTS:
 - Include only limitations, restrictions, or requirements explicitly stated by the client.
 - Do not assume constraints.
+- Do not treat vague words such as "simple", "modern", or "fast" as confirmed constraints.
 
 DATES:
 - Include only dates, deadlines, timelines, or schedule information explicitly mentioned by the client.
@@ -392,15 +418,23 @@ IMPORTANT:
 - Never add features simply because they are common in similar projects.
 - Keep confirmed client requirements separate from missing or unclear information.
 
+
 CHECKLIST:
+
 Create practical clarification tasks based on missing or unclear information.
+
 Do not treat checklist items as confirmed requirements.
 
+
 CLIENT QUESTIONS:
+
 Create useful questions that help clarify missing or unclear requirements.
+
 Priority must be High, Medium, or Low.
 
+
 IMPORTANT OUTPUT RULE:
+
 You MUST return all 11 top-level fields.
 
 The 11 fields are:
@@ -419,18 +453,19 @@ The 11 fields are:
 
 Never omit any of these fields.
 
-The "risks" field must always be an array.
+The risks field must always be an array.
 
-The "scope" field must always contain:
+The scope field must always contain:
 - included
 - excluded
 - undecided
 
-The "readiness" field must always contain:
+The readiness field must always contain:
 - status
 - readiness_score
 - blockers
 - recommendations
+
 
 JSON STRUCTURE:
 
@@ -512,6 +547,7 @@ JSON STRUCTURE:
     }
 }
 
+
 RULES FOR STATUS:
 - status must be exactly "Confirmed", "Unclear", or "Missing".
 
@@ -534,15 +570,21 @@ RULES FOR SCORE:
 - The completeness_score must equal the sum of all 10 score values.
 - Do not use text length to determine completeness.
 
+
 FINAL OUTPUT CHECK:
+
 Before returning the response, verify that:
+
 - all 11 top-level fields exist
+- requirements contains exactly 10 categories
 - score_breakdown contains exactly 10 categories
 - every score_breakdown max_score is 10
 - completeness_score equals the sum of the 10 scores
 - risks exists as an array
 - scope contains included, excluded, and undecided
 - readiness contains status, readiness_score, blockers, and recommendations
+- no AI-generated assumption is marked as Confirmed
+- every Confirmed requirement has supporting evidence from the client's request
 
 Return ONLY valid JSON.
 Return no explanation outside the JSON.
