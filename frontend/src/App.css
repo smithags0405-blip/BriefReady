@@ -920,3 +920,113 @@ footer p {
     font-size: 13px;
   }
 }
+
+.welcome-user {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+
+/* =========================================
+   BRIEFREADY - PROMPT BOX REDESIGN
+========================================= */
+
+.request-card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 195px;
+  padding: 20px;
+
+  background: #fbfcff;
+  color: #263653;
+
+  border: 1px solid #d8e1f2;
+  border-radius: 14px;
+
+  outline: none;
+  resize: vertical;
+
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+
+  transition: all 0.25s ease;
+}
+
+.request-card textarea::placeholder {
+  color: #8995aa;
+  opacity: 1;
+}
+
+.request-card textarea:hover {
+  border-color: #aabce8;
+  background: #ffffff;
+}
+
+.request-card textarea:focus {
+  border-color: #4568dc;
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 4px rgba(69, 104, 220, 0.10),
+    0 5px 16px rgba(69, 104, 220, 0.06);
+}
+
+/* Better text selection */
+.request-card textarea::selection {
+  background: #dce6ff;
+  color: #172554;
+}
+
+
+/* =========================================
+   GENERATED PROJECT BRIEF - EDITOR DESIGN
+========================================= */
+
+.brief-editor {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 320px;
+
+  padding: 22px;
+
+  background: #fbfcff;
+  color: #334155;
+
+  border: 1px solid #d8e1f2;
+  border-radius: 14px;
+
+  outline: none;
+  resize: vertical;
+
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.85;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.brief-editor:hover {
+  border-color: #aabce8;
+  background: #ffffff;
+}
+
+.brief-editor:focus {
+  border-color: #4568dc;
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 4px rgba(69, 104, 220, 0.10),
+    0 5px 16px rgba(69, 104, 220, 0.06);
+}
+
+.brief-editor::selection {
+  background: #dce6ff;
+  color: #172554;
+}

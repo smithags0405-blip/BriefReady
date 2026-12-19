@@ -1,11 +1,50 @@
 
 import { useState } from "react";
 import "./App.css";
+import Auth from "./Auth";
+import Dashboard from "./Dashboard";
 
 const API_URL = "https://briefready-fz83.onrender.com";
 
 function App() {
+  const [token, setToken] = useState(
+  () => localStorage.getItem("briefready_token")
+);
+
+const [user, setUser] = useState(() => {
+  const savedUser = localStorage.getItem("briefready_user");
+  return savedUser ? JSON.parse(savedUser) : null;
+});
+const [showDashboard, setShowDashboard] = useState(true);
+
+const handleAuthSuccess = (data) => {
+  localStorage.setItem("briefready_token", data.access_token);
+  localStorage.setItem("briefready_user", JSON.stringify(data.user));
+
+  setToken(data.access_token);
+  setUser(data.user);
+  setShowDashboard(true);
+};
+
+const handleLogout = () => {
+  localStorage.removeItem("briefready_token");
+  localStorage.removeItem("briefready_user");
+
+  setToken(null);
+  setUser(null);
+  setShowResults(false);
+  setRequest("");
+  setAnalysis(null);
+  setBrief("");
+  setRequestId(null);
+  setVersionNumber(null);
+  setVersions([]);
+  setShowDashboard(true);
+};
+
   const [request, setRequest] = useState("");
+  const [projectName, setProjectName] = useState("");
+  const [projectDescription, setProjectDescription] = useState("");
   const [showResults, setShowResults] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -52,7 +91,11 @@ function App() {
     setVersionError("");
 
     try {
-      const response = await fetch(`${API_URL}/requests/${id}/versions`);
+      const response = await fetch(`${API_URL}/requests/${id}/versions`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        },
+      });
       const data = await response.json();
 
       if (!response.ok) {
@@ -86,7 +129,10 @@ function App() {
 
       const response = await fetch(`${API_URL}/analyze`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`,
+},
         body: JSON.stringify(payload),
       });
 
@@ -119,13 +165,37 @@ function App() {
     }
   };
 
+  const createProject = async () => {
+  if (!projectName.trim()) {
+    setError("Please enter a project name.");
+    return;
+  }
+
+  if (projectName.trim().length < 2) {
+    setError("Project name must contain at least 2 characters.");
+    return;
+  }
+
+  if (!request.trim() || request.trim().length < 10) {
+    setError("Please enter at least 10 characters of client requirements.");
+    return;
+  }
+
+  await analyseRequest();
+};
+
   const viewVersion = async (version) => {
     if (!requestId) return;
 
     try {
       const response = await fetch(
-        `${API_URL}/requests/${requestId}/versions/${version}`
-      );
+  `${API_URL}/requests/${requestId}/versions/${version}`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
 
       const data = await response.json();
 
@@ -158,7 +228,11 @@ function App() {
         ? `${API_URL}/requests/${requestId}/versions/${version}/pdf`
         : `${API_URL}/requests/${requestId}/pdf`;
 
-      const response = await fetch(endpoint);
+      const response = await fetch(endpoint, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -201,6 +275,8 @@ function App() {
   };
 
   const startNewProject = () => {
+    setProjectName("");
+    setProjectDescription("");
     setRequest("");
     setRequestId(null);
     setVersionNumber(null);
@@ -240,25 +316,75 @@ function App() {
     ));
   };
 
+  if (!token) {
+    return <Auth onAuthSuccess={handleAuthSuccess} />;
+  }
+
+  if (showDashboard) {
+  return (
+    <Dashboard
+      token={token}
+      user={user}
+      onNewProject={() => {
+        startNewProject();
+        setShowDashboard(false);
+      }}
+      onOpenProject={(project) => {
+        setRequest(project.original_request || "");
+        setRequestId(null);
+        setVersionNumber(null);
+        setVersions([]);
+        setAnalysis(null);
+        setBrief("");
+        setError("");
+        setShowResults(false);
+        setShowDashboard(false);
+      }}
+      onLogout={handleLogout}
+    />
+  );
+}
   return (
     <div className="app">
-      <nav className="navbar">
-        <div className="logo">
-          Brief<span>Ready</span>.
-        </div>
+      
+<nav className="navbar">
+  <div className="logo">
+    Brief<span>Ready</span>.
+  </div>
 
-        {!showResults ? (
-          <div className="nav-links">
-            <a href="#analyser" className="nav-button">Get Started</a>
-          </div>
-        ) : (
-          <div className="nav-links">
-            <button className="secondary-button" onClick={resetAnalysis}>
-              ← Back to Request
-            </button>
-          </div>
-        )}
-      </nav>
+  <div className="nav-links">
+    {user && (
+      <span className="welcome-user">
+        Welcome, {user.name}
+      </span>
+    )}
+
+    <button
+      className="secondary-button"
+      onClick={() => {
+        setShowDashboard(true);
+        setShowResults(false);
+      }}
+    >
+      Dashboard
+    </button>
+
+    {!showResults ? (
+      <a href="#analyser" className="nav-button">
+        Get Started
+      </a>
+    ) : (
+      <button className="secondary-button" onClick={resetAnalysis}>
+        ← Back to Request
+      </button>
+    )}
+
+    <button className="secondary-button" onClick={handleLogout}>
+      Logout
+    </button>
+  </div>
+</nav>
+
 
       {!showResults && (
         <>
@@ -281,6 +407,22 @@ function App() {
                 <h2>Let's understand your project</h2>
                 <p>Paste your client's request below to get started.</p>
               </div>
+              <div className="project-input-fields">
+  <input
+    type="text"
+    placeholder="Enter project name"
+    value={projectName}
+    onChange={(e) => setProjectName(e.target.value)}
+  />
+
+  <textarea
+    className="project-description-input"
+    placeholder="Project description (optional)"
+    value={projectDescription}
+    onChange={(e) => setProjectDescription(e.target.value)}
+    rows={2}
+  />
+</div>
 
               {requestId && (
                 <p className="version-info">
@@ -297,7 +439,7 @@ function App() {
 
               <div className="input-footer">
                 <span>{request.length} characters</span>
-                <button onClick={analyseRequest} disabled={isLoading}>
+                <button onClick={createProject} disabled={isLoading}>
                   {isLoading
                     ? "Analysing Request..."
                     : requestId
