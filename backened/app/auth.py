@@ -6,7 +6,7 @@ import jwt
 from pwdlib import PasswordHash
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from backened.app.database import get_db
@@ -21,11 +21,13 @@ if not SECRET_KEY:
     raise RuntimeError("JWT_SECRET_KEY is missing from your environment")
 
 ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+
 ACCESS_TOKEN_EXPIRE_MINUTES = int(
     os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
 )
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+# Bearer token authentication for Swagger and protected APIs
+bearer_scheme = HTTPBearer()
 
 
 def hash_password(password: str) -> str:
@@ -46,13 +48,19 @@ def create_access_token(user_id: int) -> str:
         "exp": expires_at,
     }
 
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    return jwt.encode(
+        payload,
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ):
+    token = credentials.credentials
+
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired authentication token",
