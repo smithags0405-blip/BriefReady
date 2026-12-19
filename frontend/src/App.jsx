@@ -460,32 +460,7 @@ const handleLogout = () => {
             </div>
           </section>
 
-          <section className="features" id="features">
-            <div className="section-heading">
-              <h2>Clarity at every step</h2>
-              <p>Everything you need to turn confusion into confidence.</p>
-            </div>
-
-            <div className="feature-grid">
-              <div className="feature-card">
-                <div className="feature-icon blue">✓</div>
-                <h3>Identify Requirements</h3>
-                <p>Separate confirmed requirements from unclear and missing information.</p>
-              </div>
-
-              <div className="feature-card">
-                <div className="feature-icon purple">?</div>
-                <h3>Ask Better Questions</h3>
-                <p>Generate relevant clarification questions before development begins.</p>
-              </div>
-
-              <div className="feature-card">
-                <div className="feature-icon green">▤</div>
-                <h3>Create Clear Briefs</h3>
-                <p>Transform client requests into structured and actionable project briefs.</p>
-              </div>
-            </div>
-          </section>
+          
         </>
       )}
 
