@@ -150,3 +150,28 @@
     font-size: 25px;
   }
 }
+
+.auth-demo {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #4568dc;
+  border-radius: 10px;
+  background: #eef3ff;
+  color: #3455c5;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-demo:hover:not(:disabled) {
+  background: #4568dc;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.auth-demo:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

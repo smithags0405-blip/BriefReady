@@ -60,6 +60,33 @@ function Auth({ onAuthSuccess }) {
       setLoading(false);
     }
   };
+  const handleDemoLogin = async () => {
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "demo@briefready.app",
+          password: "BriefReadyDemo@2026",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Demo login failed.");
+      }
+
+      onAuthSuccess(data);
+    } catch (err) {
+      setError(err.message || "Unable to access the demo account.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="auth-page">
@@ -135,7 +162,16 @@ function Auth({ onAuthSuccess }) {
                 : "Create Account"}
           </button>
         </form>
-
+        {mode === "login" && (
+          <button
+            type="button"
+            className="auth-demo"
+            onClick={handleDemoLogin}
+            disabled={loading}
+          >
+            {loading ? "Opening Demo..." : "Try Judge Demo →"}
+          </button>
+        )}
         <p className="auth-switch">
           {mode === "login"
             ? "Don't have an account?"
