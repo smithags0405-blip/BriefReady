@@ -14,7 +14,7 @@ from AI.analyzer import analyze_request
 
 from backened.app.database import get_db
 from backened.app.auth import get_current_user
-from backened.app.db_models import Project
+from backened.app.db_models import Project, ClientRequest
 from backened.app.pdf_generator import generate_analysis_pdf
 
 from backened.app.project_schemas import (
@@ -69,7 +69,6 @@ def analyze_project(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
-    # Step 1: Validate input
     if not request.original_request.strip():
         raise HTTPException(
             status_code=400,
@@ -82,7 +81,6 @@ def analyze_project(
             detail="Project name cannot be empty",
         )
 
-    # Step 2: Verify ownership for existing request
     if request.request_id is not None:
         existing_request = get_client_request(
             db,
@@ -96,7 +94,6 @@ def analyze_project(
                 detail="Client request not found.",
             )
 
-    # Step 3: Generate AI analysis
     try:
         analysis = analyze_request(request.original_request)
 
@@ -108,7 +105,6 @@ def analyze_project(
             detail="AI analysis could not be generated.",
         )
 
-    # Step 4: Save analysis to database
     try:
         saved_data = save_analysis(
             db=db,
@@ -431,22 +427,32 @@ def get_user_projects(
         .all()
     )
 
+    project_list = []
+
+    for project in projects:
+        request_id = (
+            db.query(ClientRequest.id)
+            .filter(ClientRequest.project_id == project.id)
+            .order_by(ClientRequest.id.desc())
+            .scalar()
+        )
+
+        project_list.append({
+            "project_id": project.id,
+            "request_id": request_id,
+            "name": project.name,
+            "description": project.description,
+            "original_request": project.original_request,
+            "readiness_status": project.readiness_status,
+            "completeness_score": project.completeness_score,
+            "is_archived": project.is_archived,
+            "created_at": project.created_at,
+            "updated_at": project.updated_at,
+        })
+
     return {
-        "total_projects": len(projects),
-        "projects": [
-            {
-                "project_id": project.id,
-                "name": project.name,
-                "description": project.description,
-                "original_request": project.original_request,
-                "readiness_status": project.readiness_status,
-                "completeness_score": project.completeness_score,
-                "is_archived": project.is_archived,
-                "created_at": project.created_at,
-                "updated_at": project.updated_at,
-            }
-            for project in projects
-        ],
+        "total_projects": len(project_list),
+        "projects": project_list,
     }
 
 
@@ -473,8 +479,16 @@ def get_project_details(
             detail="Project not found.",
         )
 
+    request_id = (
+        db.query(ClientRequest.id)
+        .filter(ClientRequest.project_id == project.id)
+        .order_by(ClientRequest.id.desc())
+        .scalar()
+    )
+
     return {
         "project_id": project.id,
+        "request_id": request_id,
         "name": project.name,
         "description": project.description,
         "original_request": project.original_request,
