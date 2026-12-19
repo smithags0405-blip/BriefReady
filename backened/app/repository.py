@@ -9,11 +9,6 @@ from backened.app.db_models import (
 )
 
 
-def get_project_name(original_request: str) -> str:
-    first_line = original_request.strip().splitlines()[0]
-    return first_line[:255] or "Untitled Project"
-
-
 def get_readiness_status(analysis_data: dict) -> str:
     readiness = analysis_data.get("readiness")
 
@@ -44,8 +39,7 @@ def _ownership_filter(user_id: int):
         Ownership is checked through Project.user_id.
 
     Legacy requests:
-        When project_id is NULL, ownership is checked
-        through ClientRequest.user_id.
+        Ownership is checked through ClientRequest.user_id.
     """
     return or_(
         Project.user_id == user_id,
@@ -61,18 +55,26 @@ def save_analysis(
     original_request: str,
     analysis_data: dict,
     user_id: int,
+    project_name: str,
+    project_description: str = None,
     request_id: int = None,
 ):
     try:
-        # Create a new project and request.
+        readiness_status = get_readiness_status(analysis_data)
+        completeness_score = get_completeness_score(analysis_data)
+
+        # -------------------------------------------------
+        # NEW PROJECT: Create Project and ClientRequest.
+        # -------------------------------------------------
         if request_id is None:
+
             project = Project(
                 user_id=user_id,
-                name=get_project_name(original_request),
-                description=None,
+                name=project_name,
+                description=project_description,
                 original_request=original_request,
-                readiness_status=get_readiness_status(analysis_data),
-                completeness_score=get_completeness_score(analysis_data),
+                readiness_status=readiness_status,
+                completeness_score=completeness_score,
                 is_archived=False,
             )
 
@@ -91,50 +93,60 @@ def save_analysis(
             request_id = client_request.id
             version_number = 1
 
+        # -------------------------------------------------
+        # EXISTING REQUEST: Save a new analysis version.
+        # -------------------------------------------------
         else:
-            # Verify ownership and lock the request.
+
+            # Lock only ClientRequest. Do not outer-join
+            # Project in a query that uses FOR UPDATE.
             client_request = (
                 db.query(ClientRequest)
-                .outerjoin(
-                    Project,
-                    ClientRequest.project_id == Project.id,
-                )
                 .filter(
-                    ClientRequest.id == request_id,
-                    _ownership_filter(user_id),
+                    ClientRequest.id == request_id
                 )
                 .with_for_update()
                 .first()
             )
 
             if client_request is None:
-                raise ValueError("Request not found or access denied.")
+                raise ValueError(
+                    "Request not found or access denied."
+                )
 
-            # Find its existing project.
-            project = None
-
+            # Check project ownership separately.
             if client_request.project_id is not None:
+
                 project = (
                     db.query(Project)
                     .filter(
                         Project.id == client_request.project_id,
                         Project.user_id == user_id,
                     )
+                    .with_for_update()
                     .first()
                 )
 
                 if project is None:
-                    raise ValueError("Project not found or access denied.")
+                    raise ValueError(
+                        "Project not found or access denied."
+                    )
 
             else:
-                # Attach an older projectless request to a new project.
+                # Legacy projectless request:
+                # verify request ownership before attaching it.
+                if client_request.user_id != user_id:
+                    raise ValueError(
+                        "Request not found or access denied."
+                    )
+
                 project = Project(
                     user_id=user_id,
-                    name=get_project_name(original_request),
-                    description=None,
+                    name=project_name,
+                    description=project_description,
                     original_request=original_request,
-                    readiness_status=get_readiness_status(analysis_data),
-                    completeness_score=get_completeness_score(analysis_data),
+                    readiness_status=readiness_status,
+                    completeness_score=completeness_score,
                     is_archived=False,
                 )
 
@@ -143,20 +155,37 @@ def save_analysis(
 
                 client_request.project_id = project.id
 
+            # The ClientRequest lock serializes version
+            # creation for this request.
             latest_version = (
                 db.query(func.max(AnalysisResult.version_number))
-                .filter(AnalysisResult.request_id == request_id)
+                .filter(
+                    AnalysisResult.request_id == request_id
+                )
                 .scalar()
             )
 
             version_number = (latest_version or 0) + 1
 
-        # Update project information.
-        project.readiness_status = get_readiness_status(analysis_data)
-        project.completeness_score = get_completeness_score(analysis_data)
+            # Update existing project details.
+            project.name = project_name
+
+            if project_description is not None:
+                project.description = project_description
+
+            client_request.original_request = original_request
+
+        # -------------------------------------------------
+        # UPDATE PROJECT STATUS AND SCORE.
+        # -------------------------------------------------
+        project.original_request = original_request
+        project.readiness_status = readiness_status
+        project.completeness_score = completeness_score
         project.last_accessed_at = func.now()
 
-        # Preserve the original request in the analysis JSON.
+        # -------------------------------------------------
+        # SAVE ANALYSIS VERSION.
+        # -------------------------------------------------
         version_data = dict(analysis_data)
         version_data["original_request"] = original_request
 
@@ -165,8 +194,8 @@ def save_analysis(
             project_id=project.id,
             version_number=version_number,
             analysis_data=version_data,
-            completeness_score=get_completeness_score(analysis_data),
-            readiness_status=get_readiness_status(analysis_data),
+            completeness_score=completeness_score,
+            readiness_status=readiness_status,
         )
 
         db.add(analysis_result)

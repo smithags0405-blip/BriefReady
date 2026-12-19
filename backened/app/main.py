@@ -1,5 +1,6 @@
 
 import logging
+import traceback
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -39,7 +40,6 @@ app.include_router(auth_router)
 
 logging.basicConfig(level=logging.INFO)
 
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -69,12 +69,20 @@ def analyze_project(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
+    # Step 1: Validate input
     if not request.original_request.strip():
         raise HTTPException(
             status_code=400,
             detail="Project request cannot be empty",
         )
 
+    if not request.project_name.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Project name cannot be empty",
+        )
+
+    # Step 2: Verify ownership for existing request
     if request.request_id is not None:
         existing_request = get_client_request(
             db,
@@ -88,24 +96,35 @@ def analyze_project(
                 detail="Client request not found.",
             )
 
+    # Step 3: Generate AI analysis
     try:
         analysis = analyze_request(request.original_request)
 
     except Exception:
         logging.exception("AI analysis failed")
+
         raise HTTPException(
             status_code=502,
             detail="AI analysis could not be generated.",
         )
 
+    # Step 4: Save analysis to database
     try:
         saved_data = save_analysis(
             db=db,
             original_request=request.original_request,
             analysis_data=analysis,
             user_id=current_user.id,
+            project_name=request.project_name,
+            project_description=request.project_description,
             request_id=request.request_id,
         )
+
+        print("\n========== DATABASE SAVE SUCCESS ==========")
+        print(f"Request ID: {saved_data.get('request_id')}")
+        print(f"Project ID: {saved_data.get('project_id')}")
+        print(f"Version: {saved_data.get('version_number')}")
+        print("===========================================\n", flush=True)
 
         return {
             **analysis,
@@ -115,17 +134,34 @@ def analyze_project(
             "save_message": "Analysis generated and saved successfully.",
         }
 
-    except Exception:
+    except ValueError:
+        print("\n========== SAVE VALIDATION ERROR ==========")
+        traceback.print_exc()
+        print("===========================================\n", flush=True)
+
+        logging.exception("Analysis save validation failed")
+
+        raise HTTPException(
+            status_code=404,
+            detail="Request not found or access denied.",
+        )
+
+    except Exception as e:
+        print("\n========== DATABASE SAVE ERROR ==========")
+        print(f"Error: {repr(e)}")
+        traceback.print_exc()
+        print("=========================================\n", flush=True)
+
         logging.exception("Database save failed")
 
         return {
             **analysis,
+            "request_id": request.request_id,
+            "project_id": None,
+            "version_number": None,
             "saved": False,
             "save_status": "not_saved",
-            "save_message": (
-                "Analysis generated successfully, "
-                "but could not be saved to the database."
-            ),
+            "save_message": str(e),
         }
 
 

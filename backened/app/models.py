@@ -1,11 +1,18 @@
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Literal
 
 
 class ProjectRequest(BaseModel):
-    original_request: str
-    request_id: Optional[int] = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    project_name: str = Field(min_length=1, max_length=255)
+    project_description: Optional[str] = Field(
+        default=None,
+        max_length=2000,
+    )
+    original_request: str = Field(min_length=1)
+    request_id: Optional[int] = Field(default=None, gt=0)
 
 
 class Requirement(BaseModel):
