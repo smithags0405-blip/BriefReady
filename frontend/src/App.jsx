@@ -121,11 +121,15 @@ const handleLogout = () => {
     setError("");
 
     try {
-      const payload = { original_request: request };
+      const payload = {
+  project_name: projectName.trim(),
+  project_description: projectDescription.trim() || null,
+  original_request: request.trim(),
+};
 
-      if (requestId !== null) {
-        payload.request_id = requestId;
-      }
+if (requestId !== null) {
+  payload.request_id = requestId;
+}
 
       const response = await fetch(`${API_URL}/analyze`, {
         method: "POST",
@@ -329,17 +333,61 @@ const handleLogout = () => {
         startNewProject();
         setShowDashboard(false);
       }}
-      onOpenProject={(project) => {
-        setRequest(project.original_request || "");
-        setRequestId(null);
-        setVersionNumber(null);
-        setVersions([]);
-        setAnalysis(null);
-        setBrief("");
-        setError("");
-        setShowResults(false);
-        setShowDashboard(false);
-      }}
+      onOpenProject={async (project) => {
+  setIsLoading(true);
+  setError("");
+  setVersionError("");
+  setAnalysis(null);
+  setBrief("");
+  setVersions([]);
+
+  setProjectName(project.name || "");
+  setProjectDescription(project.description || "");
+  setRequest(project.original_request || "");
+  setRequestId(project.request_id || null);
+  setVersionNumber(null);
+
+  setShowDashboard(false);
+  setShowResults(false);
+
+  try {
+    if (!project.request_id) {
+      throw new Error("No saved request ID found for this project.");
+    }
+
+    const response = await fetch(
+      `${API_URL}/requests/${project.request_id}/latest`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : "Could not load this project's analysis."
+      );
+    }
+
+    setAnalysis(data);
+    setBrief(formatBrief(data.brief || {}));
+    setVersionNumber(data.version_number || null);
+
+    await loadVersions(project.request_id);
+
+    setShowResults(true);
+  } catch (err) {
+    console.error("Open project error:", err);
+    setError(err.message || "Could not open this project.");
+  } finally {
+    setIsLoading(false);
+  }
+}}
       onLogout={handleLogout}
     />
   );
