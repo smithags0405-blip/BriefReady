@@ -9,6 +9,7 @@ function Auth({ onAuthSuccess }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -136,16 +137,57 @@ function Auth({ onAuthSuccess }) {
 
           <div className="auth-field">
             <label htmlFor="auth-password">Password</label>
-            <input
-              id="auth-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              minLength={mode === "register" ? 8 : undefined}
-              maxLength={128}
-              required
-            />
+<div className="password-input-wrapper">
+  <input
+    id="auth-password"
+    type={showPassword ? "text" : "password"}
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    placeholder="Enter your password"
+    minLength={mode === "register" ? 8 : undefined}
+    maxLength={128}
+    required
+  />
+
+  <button
+    type="button"
+    className="password-toggle"
+    onClick={() => setShowPassword(!showPassword)}
+    aria-label={showPassword ? "Hide password" : "Show password"}
+  >
+    {showPassword ? (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 3l18 18" />
+    <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+    <path d="M9.9 5.2A11.5 11.5 0 0112 5c5 0 9 4 10 7-0.4 1.2-1.3 2.4-2.5 3.4" />
+    <path d="M6.2 6.2C4.1 7.4 2.5 9.4 2 12c1 3 5 7 10 7 1.2 0 2.3-.2 3.3-.6" />
+  </svg>
+) : (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+)}
+  </button>
+</div>
           </div>
 
           {error && <p className="auth-error">{error}</p>}
